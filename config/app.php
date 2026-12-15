@@ -1,6 +1,28 @@
 <?php
 declare(strict_types=1);
 
+// Load variables from root .env file if present (essential for cPanel/shared hosting)
+$envFile = dirname(__DIR__) . '/.env';
+if (is_file($envFile) && is_readable($envFile)) {
+    $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    foreach ($lines as $line) {
+        $trimmed = trim($line);
+        if ($trimmed === '' || str_starts_with($trimmed, '#') || !str_contains($trimmed, '=')) {
+            continue;
+        }
+        [$key, $val] = explode('=', $trimmed, 2);
+        $key = trim($key);
+        $val = trim($val);
+        if ((str_starts_with($val, '"') && str_ends_with($val, '"')) || (str_starts_with($val, "'") && str_ends_with($val, "'"))) {
+            $val = substr($val, 1, -1);
+        }
+        if ($key !== '' && getenv($key) === false) {
+            putenv($key . '=' . $val);
+            $_ENV[$key] = $val;
+        }
+    }
+}
+
 return [
     'app_name' => 'lelang.maka.id',
     'timezone' => 'Asia/Jakarta',

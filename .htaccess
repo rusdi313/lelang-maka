@@ -3,9 +3,18 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Allow AutoSSL / Let's Encrypt verification
+    RewriteRule ^\.well-known/ - [L]
+
+    # Block hidden files & folders (.env, .git, .htaccess, etc.)
+    RewriteRule (^|/)\. - [F,L]
+
     # Block direct HTTP access to internal directories and sensitive files
     RewriteRule ^(app|config|database|storage|views)/ - [F,L]
-    RewriteRule \.(sql|md|log|ini|json)$ - [F,L]
+    RewriteRule \.(sql|md|log|ini|json|bak|sh|yml|yaml|env|example)$ - [F,L]
+
+    # Prevent PHP execution inside uploads directory
+    RewriteRule ^uploads/.*\.(php|phtml|php[0-9]|phar)$ - [F,L]
 
     # Serve existing files inside uploads/ directly
     RewriteCond %{REQUEST_URI} ^.*/uploads/ [NC]
