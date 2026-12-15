@@ -78,11 +78,12 @@ $bodyClass = $bodyClass ?? 'min-h-screen bg-white text-on-surface font-body anti
             'page-x': '48px',
           },
           fontFamily: {
-            'display': ['"Inter Tight"', 'sans-serif'],
-            'headline': ['"Inter Tight"', 'sans-serif'],
-            'title': ['"Inter Tight"', 'sans-serif'],
-            'body': ['"Inter Tight"', 'sans-serif'],
-            'label': ['"Inter Tight"', 'sans-serif'],
+            'display': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
+            'headline': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
+            'title': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
+            'body': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
+            'label': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
+            'sans': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
           },
           fontSize: {
             'display-lg': ['56px', { lineHeight: '54px', letterSpacing: '-0.04em', fontWeight: '300' }],
@@ -109,9 +110,20 @@ $bodyClass = $bodyClass ?? 'min-h-screen bg-white text-on-surface font-body anti
       },
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
+    @font-face {
+      font-family: 'intel-one-display-medium';
+      src: url('https://db.onlinewebfonts.com/t/49a911c18b95aa29c42432750a138d1e.woff2') format('woff2'),
+           url('https://db.onlinewebfonts.com/t/49a911c18b95aa29c42432750a138d1e.woff') format('woff'),
+           url('https://db.onlinewebfonts.com/t/49a911c18b95aa29c42432750a138d1e.ttf') format('truetype');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    html, body {
+      font-family: intel-one-display-medium, Helvetica, Arial, sans-serif;
+    }
     .material-symbols-outlined {
       display: inline-block;
       width: 1em;
