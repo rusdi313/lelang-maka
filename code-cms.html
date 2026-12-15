@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lelang.maka.id — Admin Panel &amp; No-Code CMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'terracotta': '#9E5B2B',
+        'on-terracotta': '#FFFFFF',
+        'terracotta-hover': '#7D451E',
+        'terracotta-tint': '#FFEDE4',
+        'on-terracotta-tint': '#512400',
+        'cream-canvas': '#EDE8D8',
+        'on-cream-canvas': '#1F1D1A',
+        'surface': '#FAF8F2',
+        'on-surface': '#1F1D1A',
+        'surface-elevated': '#FFFFFF',
+        'on-surface-elevated': '#1F1D1A',
+        'surface-highlight': '#F6F1E0',
+        'on-surface-highlight': '#512400',
+        'on-surface-variant': '#6E685F',
+        'border-warm': '#DDD6C5',
+        'border-strong': '#CBC6B7',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5E9',
+        'on-success-tint': '#003909',
+        'urgent': '#C62828',
+        'on-urgent': '#FFFFFF',
+        'urgent-tint': '#FFEDEA',
+        'on-urgent-tint': '#690007',
+        'dark-scrim': '#1F1D1A',
+        'on-dark-scrim': '#FAF8F2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '56px',
+        'page-x': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0em', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-surface-highlight text-on-surface font-body antialiased selection:bg-terracotta selection:text-on-terracotta" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Fixed Sidebar (240px) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-surface border-r border-border-warm flex flex-col justify-between p-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-2xl">
+        <!-- MAKA Admin Logo -->
+        <a href="../katalog-lelang/KatalogLelang.html" class="flex items-center gap-md px-sm py-xs rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+          <span class="w-9 h-9 rounded-full bg-terracotta text-on-terracotta flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"></circle>
+              <path d="M7.5 15.5V9L12 13L16.5 9V15.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-display text-title-md text-on-surface leading-tight">MAKA Admin</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">lelang.maka.id</span>
+          </div>
+        </a>
+
+        <!-- Navigation Menu Items -->
+        <nav aria-label="Menu Admin" class="flex flex-col gap-xs">
+          <a href="#ringkasan" class="flex items-center gap-md px-md py-md rounded font-label text-label-md text-on-surface-variant hover:bg-surface-highlight hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Ringkasan Lelang</span>
+          </a>
+          <a href="#aset" class="flex items-center gap-md px-md py-md rounded font-label text-label-md text-on-surface-variant hover:bg-surface-highlight hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-md">Kelola Aset Lelang</span>
+          </a>
+          <a href="#monitoring" class="flex items-center gap-md px-md py-md rounded font-label text-label-md text-on-surface-variant hover:bg-surface-highlight hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label-md">Monitoring Live Bid</span>
+          </a>
+          <a href="#cms" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-terracotta text-on-terracotta font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">palette</span>
+            <span data-design-text-token="label-md">Kustomisasi Tampilan (CMS)</span>
+          </a>
+          <a href="#karyawan" class="flex items-center gap-md px-md py-md rounded font-label text-label-md text-on-surface-variant hover:bg-surface-highlight hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Database Karyawan (NIP)</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Admin Profile Footer -->
+      <div class="pt-lg border-t border-border-warm flex items-center gap-md px-sm">
+        <span class="w-8 h-8 rounded-full bg-on-surface text-surface flex items-center justify-center font-label text-label-sm shrink-0">GA</span>
+        <div class="min-w-0">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Admin Asset Ops</p>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant truncate">IT &amp; General Affairs</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header -->
+      <header class="bg-surface border-b border-border-warm px-2xl py-lg flex flex-wrap items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-terracotta-hover">PANEL PENGELOLAAN NO-CODE</span>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+            Kustomisasi Tampilan &amp; Aturan Global
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <span id="save-toast" role="status" class="hidden items-center gap-xs px-md py-sm rounded-full bg-success-tint text-on-success-tint font-label text-label-sm">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-sm">Perubahan tersimpan</span>
+          </span>
+          <button id="save-changes-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm px-xl py-md rounded bg-terracotta text-on-terracotta hover:bg-terracotta-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">Simpan Perubahan</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Two-Column Admin Workspace -->
+      <main class="p-2xl grid grid-cols-1 xl:grid-cols-12 gap-2xl items-start">
+
+        <!-- Left Card: Homepage Visual CMS — No-Code Editor (5 cols) -->
+        <section aria-label="Homepage Visual CMS" class="xl:col-span-5 bg-surface border border-border-warm rounded-lg p-xl flex flex-col gap-xl">
+          <div class="flex items-center justify-between border-b border-border-warm pb-md">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-lg text-terracotta" aria-hidden="true">web</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Homepage Visual CMS</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-terracotta-tint text-on-terracotta-tint font-label text-label-sm">No-Code Editor</span>
+          </div>
+
+          <!-- Drag-and-drop Image Uploader Preview -->
+          <div class="flex flex-col gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Hero Background Banner Homepage</span>
+            <div class="relative aspect-video w-full rounded overflow-hidden border border-border-warm bg-dark-scrim">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDTjOglIvqlqL6YMNSiPKgEOgBvoAlC-U_VcfIqKvjwVhCD7DNvg4CDObd_9DLro8NKPi3LzY_45rvl2F0eZH8I8urII3HfJkBeI1svNYdBEOzxqKF2f_ta0gJCm9j-Pkh6ESV0O9zDd97qGPM64R282Upz3oWQjDBqoaknSxPmeju1U43km9Hm7botsr_JKI737QjsgoAMYvWiCWtAlH6HGbm_tu7QEGzBLOqlvGHwyNCIU5Kg6487Lj-rPrycBOetbe6m" alt="Pratinjau Hero Background Banner Homepage" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-dark-scrim/80 via-dark-scrim/25 to-transparent flex items-end p-md">
+                <p id="cms-preview-headline" data-design-text-token="title-md" class="font-display text-title-md text-on-dark-scrim line-clamp-2">
+                  Miliki Aset Terbaik Perusahaan dengan Penawaran Transparan.
+                </p>
+              </div>
+            </div>
+
+            <label class="mt-xs border-2 border-dashed border-border-strong rounded p-lg bg-surface-elevated hover:border-terracotta transition-colors duration-state-change cursor-pointer flex flex-col items-center text-center gap-xs">
+              <span class="material-symbols-outlined text-headline-md text-terracotta" aria-hidden="true">cloud_upload</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Seret &amp; lepas foto baru, atau klik untuk unggah</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">JPG atau PNG resolusi tinggi (min. 1920×1080px)</span>
+              <input type="file" accept="image/*" class="sr-only">
+            </label>
+          </div>
+
+          <!-- Headline Utama Homepage -->
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Headline Utama Homepage</span>
+            <input id="cms-headline-input" type="text" value="Miliki Aset Terbaik Perusahaan dengan Penawaran Transparan." class="w-full px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md text-on-surface focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+          </label>
+
+          <!-- Sub-headline -->
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Sub-headline</span>
+            <input id="cms-subheadline-input" type="text" value="PORTAL LELANG INTERNAL / MAKA ASSET AUCTION" class="w-full px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md text-on-surface focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+          </label>
+
+          <!-- Toggle Switch: Section Top Lelang -->
+          <div class="pt-md border-t border-border-warm flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Section Top Lelang</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Tampilkan 4 aset terpopuler di beranda</span>
+            </div>
+            <button id="toggle-top-lelang" type="button" role="switch" aria-checked="true" aria-label="Aktifkan Section Top Lelang" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-terracotta transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+              <span id="toggle-knob" class="pointer-events-none inline-block h-6 w-6 translate-x-5 rounded-full bg-surface-elevated shadow transition-transform duration-state-change"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Card: Global Auction Rules & Quick Asset Settings (7 cols) -->
+        <section aria-label="Aturan Global dan Pengaturan Aset" class="xl:col-span-7 flex flex-col gap-xl">
+
+          <!-- Global Auction Rules Card -->
+          <div class="bg-surface border border-border-warm rounded-lg p-xl flex flex-col gap-lg">
+            <div class="flex items-center gap-sm border-b border-border-warm pb-md">
+              <span class="material-symbols-outlined text-title-lg text-terracotta" aria-hidden="true">gavel</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Aturan Lelang Global</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg items-end">
+              <label class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Default Kelipatan Bid</span>
+                <input type="text" value="Rp 100.000" class="w-full px-md py-sm rounded bg-surface-elevated border border-border-warm font-title text-title-md text-on-surface tabular-nums focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              </label>
+
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Berlaku otomatis untuk aset baru kecuali diatur khusus per barang pada tabel di bawah.
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Asset Settings & Export Table Card -->
+          <div class="bg-surface border border-border-warm rounded-lg overflow-hidden">
+            <div class="px-xl py-lg border-b border-border-warm flex flex-wrap items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-lg text-terracotta" aria-hidden="true">table_view</span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Daftar Aset Lelang Aktif</h2>
+              </div>
+
+              <button id="export-excel-btn" type="button" class="inline-flex items-center gap-xs px-md py-sm rounded border border-terracotta text-terracotta-hover bg-surface-elevated hover:bg-terracotta-tint font-label text-label-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                <span data-design-text-token="label-md">Export Excel</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-highlight border-b border-border-warm">
+                    <th data-design-text-token="label-md" class="px-lg py-md font-label text-label-md text-on-surface-variant">Nama Aset</th>
+                    <th data-design-text-token="label-md" class="px-md py-md font-label text-label-md text-on-surface-variant">Open Bid</th>
+                    <th data-design-text-token="label-md" class="px-md py-md font-label text-label-md text-on-surface-variant">Kelipatan</th>
+                    <th data-design-text-token="label-md" class="px-md py-md font-label text-label-md text-on-surface-variant">Jadwal Buka – Tutup</th>
+                    <th data-design-text-token="label-md" class="px-md py-md font-label text-label-md text-on-surface-variant">Top Bidder</th>
+                    <th data-design-text-token="label-md" class="px-lg py-md font-label text-label-md text-on-surface-variant text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-warm">
+                  <tr>
+                    <td class="px-lg py-md">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">MacBook Pro M1 14-inch</p>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">AST-2026-089</span>
+                    </td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">Rp 1.500.000</td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">Rp 100.000</td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface-variant tabular-nums">11 Des 09:00 – 15 Des 15:00</td>
+                    <td class="px-md py-md">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-terracotta-hover">Andi Pratama</span>
+                      <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Rp 2.400.000</p>
+                    </td>
+                    <td class="px-lg py-md text-right">
+                      <button type="button" class="px-md py-xs rounded border border-border-warm bg-surface-elevated hover:border-terracotta font-label text-label-sm text-on-surface">Edit</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-lg py-md">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Kursi Ergonomis Aeron Mesh</p>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">AST-2026-092</span>
+                    </td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">Rp 3.000.000</td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">Rp 200.000</td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface-variant tabular-nums">10 Des 09:00 – 11 Des 11:00</td>
+                    <td class="px-md py-md">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-terracotta-hover">Siti Rahma</span>
+                      <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Rp 4.600.000</p>
+                    </td>
+                    <td class="px-lg py-md text-right">
+                      <button type="button" class="px-md py-xs rounded border border-border-warm bg-surface-elevated hover:border-terracotta font-label text-label-sm text-on-surface">Edit</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-lg py-md">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Dell UltraSharp 27&#34; 4K Hub</p>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">AST-2026-094</span>
+                    </td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">Rp 2.200.000</td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">Rp 100.000</td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface-variant tabular-nums">11 Des 09:00 – 15 Des 17:00</td>
+                    <td class="px-md py-md">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-terracotta-hover">Dimas Saputra</span>
+                      <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Rp 3.100.000</p>
+                    </td>
+                    <td class="px-lg py-md text-right">
+                      <button type="button" class="px-md py-xs rounded border border-border-warm bg-surface-elevated hover:border-terracotta font-label text-label-sm text-on-surface">Edit</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-lg py-md">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Keychron Q1 Pro Mechanical</p>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">AST-2026-097</span>
+                    </td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">Rp 750.000</td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">Rp 50.000</td>
+                    <td data-design-text-token="body-md" class="px-md py-md font-body text-body-md text-on-surface-variant tabular-nums">10 Des 10:00 – 14 Des 16:00</td>
+                    <td class="px-md py-md">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-terracotta-hover">Raka Pratama</span>
+                      <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Rp 1.250.000</p>
+                    </td>
+                    <td class="px-lg py-md text-right">
+                      <button type="button" class="px-md py-xs rounded border border-border-warm bg-surface-elevated hover:border-terracotta font-label text-label-sm text-on-surface">Edit</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Live headline preview sync
+    const headlineInput = document.getElementById("cms-headline-input");
+    const previewHeadline = document.getElementById("cms-preview-headline");
+    headlineInput.addEventListener("input", () => {
+      previewHeadline.textContent = headlineInput.value || "Headline Utama Homepage";
+    });
+
+    // Toggle switch for Section Top Lelang
+    const toggleBtn = document.getElementById("toggle-top-lelang");
+    const toggleKnob = document.getElementById("toggle-knob");
+    toggleBtn.addEventListener("click", () => {
+      const active = toggleBtn.getAttribute("aria-checked") === "true";
+      toggleBtn.setAttribute("aria-checked", String(!active));
+      if (!active) {
+        toggleBtn.classList.remove("bg-border-strong");
+        toggleBtn.classList.add("bg-terracotta");
+        toggleKnob.classList.remove("translate-x-0");
+        toggleKnob.classList.add("translate-x-5");
+      } else {
+        toggleBtn.classList.remove("bg-terracotta");
+        toggleBtn.classList.add("bg-border-strong");
+        toggleKnob.classList.remove("translate-x-5");
+        toggleKnob.classList.add("translate-x-0");
+      }
+    });
+
+    // Save button feedback
+    const saveToast = document.getElementById("save-toast");
+    document.getElementById("save-changes-btn").addEventListener("click", () => {
+      saveToast.classList.remove("hidden");
+      saveToast.classList.add("inline-flex");
+      setTimeout(() => {
+        saveToast.classList.add("hidden");
+        saveToast.classList.remove("inline-flex");
+      }, 2500);
+    });
+  </script>
+
+
+</body></html>

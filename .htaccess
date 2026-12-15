@@ -1,0 +1,18 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct HTTP access to internal directories and sensitive files
+    RewriteRule ^(app|config|database|storage|views)/ - [F,L]
+    RewriteRule \.(sql|md|log|ini|json)$ - [F,L]
+
+    # Serve existing files inside uploads/ directly
+    RewriteCond %{REQUEST_URI} ^.*/uploads/ [NC]
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Route all other requests through index.php
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>

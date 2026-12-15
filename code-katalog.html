@@ -1,0 +1,699 @@
+<!DOCTYPE html><html lang="id" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lelang.maka.id — Portal Lelang Internal Aset MAKA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'terracotta': '#9E5B2B',
+        'on-terracotta': '#FFFFFF',
+        'terracotta-hover': '#7D451E',
+        'terracotta-tint': '#FFEDE4',
+        'on-terracotta-tint': '#512400',
+        'cream-canvas': '#EDE8D8',
+        'on-cream-canvas': '#1F1D1A',
+        'surface': '#FAF8F2',
+        'on-surface': '#1F1D1A',
+        'surface-elevated': '#FFFFFF',
+        'on-surface-elevated': '#1F1D1A',
+        'surface-highlight': '#F6F1E0',
+        'on-surface-highlight': '#512400',
+        'on-surface-variant': '#6E685F',
+        'border-warm': '#DDD6C5',
+        'border-strong': '#CBC6B7',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5E9',
+        'on-success-tint': '#003909',
+        'urgent': '#C62828',
+        'on-urgent': '#FFFFFF',
+        'urgent-tint': '#FFEDEA',
+        'on-urgent-tint': '#690007',
+        'dark-scrim': '#1F1D1A',
+        'on-dark-scrim': '#FAF8F2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '56px',
+        'page-x': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0em', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-cream-canvas text-on-cream-canvas font-body antialiased selection:bg-terracotta selection:text-on-terracotta" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header id="main-navbar" class="fixed top-0 inset-x-0 z-50 transition-colors duration-state-change ease-state-change bg-gradient-to-b from-dark-scrim/60 to-transparent text-on-dark-scrim">
+    <div class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x h-20 grid grid-cols-3 items-center gap-md">
+      <!-- Left Navigation Links -->
+      <nav aria-label="Navigasi utama" class="flex items-center gap-xl lg:gap-2xl">
+        <a href="#top-lelang" class="nav-link font-label text-label-md tracking-wider uppercase hover:opacity-80 transition-opacity duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-md">TOP LELANG</span>
+        </a>
+        <a href="#katalog" class="nav-link font-label text-label-md tracking-wider uppercase hover:opacity-80 transition-opacity duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-md">KATALOG</span>
+        </a>
+        <a href="#aturan" class="nav-link font-label text-label-md tracking-wider uppercase hover:opacity-80 transition-opacity duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-md">ATURAN</span>
+        </a>
+      </nav>
+
+      <!-- Centered Geometric Circular Logo "MAKA" -->
+      <div class="flex justify-center">
+        <a href="#" class="inline-flex items-center gap-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-full px-sm py-xs" aria-label="Beranda lelang.maka.id">
+          <span class="w-9 h-9 rounded-full bg-terracotta text-on-terracotta flex items-center justify-center shadow-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"></circle>
+              <path d="M7.5 15.5V9L12 13L16.5 9V15.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <span data-design-text-token="title-lg" class="font-display text-title-lg tracking-wider uppercase">MAKA</span>
+        </a>
+      </div>
+
+      <!-- Right User Profile Pill & Search Icon -->
+      <div class="flex items-center justify-end gap-md">
+        <button id="nav-search-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cari aset lelang" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface/90 border border-border-warm text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+        </button>
+
+        <div class="inline-flex items-center gap-sm pl-xs pr-md py-xs rounded-full bg-surface border border-border-warm text-on-surface">
+          <span class="w-7 h-7 rounded-full bg-terracotta text-on-terracotta flex items-center justify-center font-label text-label-sm">BS</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface whitespace-nowrap hidden sm:inline">Budi Santoso • IT Dept</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Full-Bleed Editorial Hero Section (70vh height) -->
+    <section class="relative w-full min-h-[716px] flex items-end overflow-hidden bg-dark-scrim" data-stitch-vh="min-h-[716px]===min-h-[70vh]">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDTjOglIvqlqL6YMNSiPKgEOgBvoAlC-U_VcfIqKvjwVhCD7DNvg4CDObd_9DLro8NKPi3LzY_45rvl2F0eZH8I8urII3HfJkBeI1svNYdBEOzxqKF2f_ta0gJCm9j-Pkh6ESV0O9zDd97qGPM64R282Upz3oWQjDBqoaknSxPmeju1U43km9Hm7botsr_JKI737QjsgoAMYvWiCWtAlH6HGbm_tu7QEGzBLOqlvGHwyNCIU5Kg6487Lj-rPrycBOetbe6m" alt="Interior studio arsitektural MAKA dengan pencahayaan matahari hangat" class="absolute inset-0 w-full h-full object-cover object-center">
+      <!-- Architectural Gradient Scrim for crisp white text contrast -->
+      <div class="absolute inset-0 bg-gradient-to-t from-dark-scrim/85 via-dark-scrim/35 to-dark-scrim/20"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-dark-scrim/70 via-dark-scrim/25 to-transparent"></div>
+
+      <div class="relative z-10 w-full max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x pb-3xl pt-section">
+        <div class="max-w-2xl flex flex-col items-start gap-lg">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-cream-canvas">
+            PORTAL LELANG INTERNAL / MAKA ASSET AUCTION
+          </span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-dark-scrim text-balance">
+            Miliki Aset Terbaik Perusahaan dengan Penawaran Transparan.
+          </h1>
+          <a href="#katalog" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-2xl py-md rounded bg-cream-canvas text-on-cream-canvas border border-border-warm hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Mulai Menawar ↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- "Top Lelang Saat Ini" Section -->
+    <section id="top-lelang" class="w-full bg-cream-canvas py-section border-b border-border-warm">
+      <div class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-md mb-2xl">
+          <div class="flex flex-col gap-xs">
+            <div class="inline-flex items-center gap-sm">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-terracotta text-on-terracotta font-label text-label-sm">
+                <span class="material-symbols-outlined text-label-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+                <span data-design-text-token="label-sm">Lelang Terpanas</span>
+              </span>
+            </div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-cream-canvas">
+              Top Lelang Saat Ini
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-cream-canvas/80">
+              Aset dengan persaingan penawaran paling aktif dari seluruh divisi MAKA.
+            </p>
+          </div>
+          <a href="#katalog" class="font-label text-label-lg text-terracotta-hover hover:underline inline-flex items-center gap-xs whitespace-nowrap">
+            <span data-design-text-token="label-lg">Lihat Semua Katalog →</span>
+          </a>
+        </div>
+
+        <!-- 4-Column Showcase Grid -->
+        <div id="top-lelang-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-xl items-stretch">
+          <!-- Populated cleanly via JS from canonical auction items so card anatomy is 100% consistent -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Auction Catalog Section (Tokopedia-style functional marketplace layout) -->
+    <section id="katalog" class="w-full bg-cream-canvas py-section">
+      <div class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x">
+        <div class="flex flex-col gap-xs mb-2xl">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-cream-canvas">
+            Katalog Lelang Aset
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-cream-canvas/80">
+            Saring perangkat kerja, elektronik, dan furnitur kantor sesuai kebutuhan Anda.
+          </p>
+        </div>
+
+        <!-- Top Control Bar: Wide Search Input + Sort Dropdown -->
+        <div class="bg-surface border border-border-warm rounded-lg p-lg mb-2xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-lg">
+          <div class="relative flex-1 flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-md text-on-surface-variant text-title-lg pointer-events-none">search</span>
+            <input id="catalog-search" type="search" aria-label="Cari aset lelang" placeholder="Cari laptop, kursi kantor, elektronik..." class="w-full pl-3xl pr-lg py-md rounded bg-surface-elevated border border-border-warm font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+          </div>
+
+          <div class="flex items-center gap-md shrink-0">
+            <label for="catalog-sort" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant whitespace-nowrap">
+              Urutkan:
+            </label>
+            <select id="catalog-sort" class="px-lg py-md rounded bg-surface-elevated border border-border-warm font-label text-label-md text-on-surface focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <option value="ending-soon">Segera Berakhir</option>
+              <option value="highest-price">Harga Tertinggi</option>
+              <option value="most-popular">Paling Ramai</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Two-Column Body: Left Sidebar (22%) + Right Product Grid (78%) -->
+        <div class="flex flex-col lg:flex-row items-start gap-2xl">
+          <!-- Left Sidebar (22% width on desktop) -->
+          <aside class="w-full lg:w-[22%] shrink-0 lg:sticky lg:top-24">
+            <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border-warm rounded-lg p-xl flex flex-col gap-2xl">
+              <div class="flex items-center justify-between border-b border-border-warm pb-md">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-title-lg text-terracotta" aria-hidden="true">tune</span>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Filter Katalog</h3>
+                </div>
+                <button id="reset-filters-btn" type="button" class="font-label text-label-md text-terracotta-hover hover:underline">
+                  <span data-design-text-token="label-md">Reset</span>
+                </button>
+              </div>
+
+              <!-- Category Filter -->
+              <fieldset class="flex flex-col gap-md">
+                <legend data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface mb-xs">Kategori Aset</legend>
+                <label class="flex items-center gap-md cursor-pointer">
+                  <input type="checkbox" name="category" value="Elektronik" checked class="rounded-sm border-border-strong text-terracotta focus:ring-terracotta">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Elektronik</span>
+                </label>
+                <label class="flex items-center gap-md cursor-pointer">
+                  <input type="checkbox" name="category" value="Furnitur" checked class="rounded-sm border-border-strong text-terracotta focus:ring-terracotta">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Furnitur</span>
+                </label>
+                <label class="flex items-center gap-md cursor-pointer">
+                  <input type="checkbox" name="category" value="Perangkat Kerja" checked class="rounded-sm border-border-strong text-terracotta focus:ring-terracotta">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Perangkat Kerja</span>
+                </label>
+                <label class="flex items-center gap-md cursor-pointer">
+                  <input type="checkbox" name="category" value="Aksesoris" checked class="rounded-sm border-border-strong text-terracotta focus:ring-terracotta">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Aksesoris</span>
+                </label>
+              </fieldset>
+
+              <!-- Auction Status Filter -->
+              <fieldset class="flex flex-col gap-md pt-lg border-t border-border-warm">
+                <legend data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface mb-xs">Status Lelang</legend>
+                <label class="flex items-center gap-md cursor-pointer">
+                  <input type="checkbox" name="status" value="Sedang Berlangsung" checked class="rounded-sm border-border-strong text-terracotta focus:ring-terracotta">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Sedang Berlangsung</span>
+                </label>
+                <label class="flex items-center gap-md cursor-pointer">
+                  <input type="checkbox" name="status" value="Akan Datang" checked class="rounded-sm border-border-strong text-terracotta focus:ring-terracotta">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Akan Datang</span>
+                </label>
+              </fieldset>
+
+              <!-- Price Range Min / Max -->
+              <div class="flex flex-col gap-md pt-lg border-t border-border-warm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Rentang Harga (Rp)</span>
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Minimum</span>
+                  <input id="price-min" type="number" min="0" step="100000" placeholder="Rp 0" class="w-full px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md text-on-surface placeholder:text-on-surface-variant tabular-nums focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Maksimum</span>
+                  <input id="price-max" type="number" min="0" step="100000" placeholder="Rp 25.000.000" class="w-full px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md text-on-surface placeholder:text-on-surface-variant tabular-nums focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                </label>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Product Grid (78% width on desktop) -->
+          <div class="w-full lg:w-[78%] flex flex-col gap-lg">
+            <div class="flex items-center justify-between">
+              <p id="catalog-count" data-design-text-token="body-md" class="font-body text-body-md text-on-cream-canvas tabular-nums">
+                Menampilkan 8 dari 8 aset lelang
+              </p>
+            </div>
+
+            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-xl items-stretch">
+              <!-- Populated cleanly via JS -->
+            </div>
+
+            <!-- Empty State (hidden by default) -->
+            <div id="catalog-empty" class="hidden bg-surface border border-border-warm rounded-lg p-3xl text-center flex-col items-center gap-md">
+              <span class="material-symbols-outlined text-display-lg text-terracotta" aria-hidden="true">inventory_2</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Tidak ada aset yang sesuai filter</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-md mx-auto">
+                Ubah kata kunci pencarian atau reset filter kategori dan rentang harga untuk melihat aset lelang lainnya.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aturan Lelang Section (Target for ATURAN nav link) -->
+    <section id="aturan" class="w-full bg-surface border-t border-border-warm py-section">
+      <div class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+          <div class="lg:col-span-4 flex flex-col gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-terracotta-hover">PANDUAN KARYAWAN</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Aturan Lelang Internal MAKA</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Seluruh penawaran tercatat secara real-time dan mengikat sesuai jadwal penutupan masing-masing aset.
+            </p>
+          </div>
+          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-lg">
+            <div class="bg-cream-canvas border border-border-warm rounded-lg p-lg flex flex-col gap-xs">
+              <span class="material-symbols-outlined text-title-lg text-terracotta" aria-hidden="true">verified_user</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-cream-canvas">Khusus Karyawan Aktif</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-cream-canvas/85">Terverifikasi melalui NIP dan divisi resmi untuk menjamin transparansi internal.</p>
+            </div>
+            <div class="bg-cream-canvas border border-border-warm rounded-lg p-lg flex flex-col gap-xs">
+              <span class="material-symbols-outlined text-title-lg text-terracotta" aria-hidden="true">gavel</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-cream-canvas">Kelipatan Bid Mengikat</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-cream-canvas/85">Setiap kenaikan tawaran mengikuti kelipatan tetap yang tertera pada kartu aset.</p>
+            </div>
+            <div class="bg-cream-canvas border border-border-warm rounded-lg p-lg flex flex-col gap-xs">
+              <span class="material-symbols-outlined text-title-lg text-terracotta" aria-hidden="true">receipt_long</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-cream-canvas">Pelunasan &amp; Serah Terima</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-cream-canvas/85">Pemenang dihubungi oleh tim GA/IT maksimal 1x24 jam setelah waktu lelang ditutup.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full bg-cream-canvas border-t border-border-warm py-2xl">
+    <div class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x flex flex-col sm:flex-row items-center justify-between gap-md">
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-cream-canvas">
+        © 2026 lelang.maka.id — Portal Lelang Aset Internal MAKA.
+      </p>
+      <p data-design-text-token="label-md" class="font-label text-label-md text-on-cream-canvas/80">
+        Dikelola oleh Tim Asset Management &amp; IT Operations
+      </p>
+    </div>
+  </footer>
+
+  <script data-stitch-original-script="4f00a118f6f67041===../../images/item_macbook_pro.jpg|||b519865b1d8cdd8c===../../images/item_herman_miller.jpg|||d432a4e865350550===../../images/item_dell_ultrasharp.jpg|||01652419e1998b48===../../images/item_keychron_q1.jpg|||604a718b513fe446===../../images/item_ipad_pro.jpg|||5943de843e52377a===../../images/item_standing_desk.jpg|||7c1b228597ed786b===../../images/item_sony_wh1000xm5.jpg|||54122f0b8fe80a10===../../images/item_sony_alpha.jpg">
+    const AUCTION_ITEMS = [
+      {
+        id: "macbook-pro-m1-14",
+        title: "MacBook Pro M1 14-inch 16GB/512GB",
+        description: "Kondisi mulus 95%, battery health 92%, lengkap dengan charger MagSafe original.",
+        category: "Elektronik",
+        status: "Sedang Berlangsung",
+        image: "https://lh3.googleusercontent.com/aida/ALJJyrBZH4OdzNzNK9y4pm4b0O5rUPexnLFO7SlHVPuvj_bcjYomgc4m_x0lks6F9Z1Z0dbnyx9Y2GrP2mf3iOlZpdoGa6eEX558VWQc-sVCYdAi6bWc4BNFMd3PBoI6nNPucAD3zLvL18iBCESYc6FnD5BL6zq1hftUa6G2XLBAvPepS2yiTP5xYi2IPY22xHwLl208sUVFLusJ_qkkUWk7f1qUEo7Qx0IovyVeLbvg7ULTDJjRDsLHRhJ4Vqg",
+        countdown: "02j 14m",
+        urgent: false,
+        secondsLeft: 8040,
+        openBid: 1500000,
+        currentBid: 2400000,
+        incrementLabel: "+Kelipatan 100rb",
+        topBidder: "Andi Pratama (Finance)",
+        closeDate: "Tutup: 15 Des 2026, 15:00 WIB",
+        biddersCount: 24,
+        isTop: true
+      },
+      {
+        id: "herman-miller-aeron",
+        title: "Kursi Ergonomis Aeron Mesh Pro",
+        description: "Sandaran jaring breathable utuh, hidrolik dan lumbar support berfungsi sempurna.",
+        category: "Furnitur",
+        status: "Sedang Berlangsung",
+        image: "https://lh3.googleusercontent.com/aida/ALJJyrCj4qfR2CBi-Yseb7VRDEzEdvaZQfoNVImn0STqMhiFL0zYq0ZiaND7-_XGkcnIBsK3uUA1RZVhyGV3HS7r-W76I0ORhwSPhE8h5riimlMh70TCZyHtZUx3EykV1nkI-2VMrMYtJBpogjUzufsLy3XzlhiD_jtdgvqwdm_NeP38_9Ry-AzOs3GFNbrh2RvV76PR10lnuvJn8us17vDBU2Gvtrw7hL5dLCFBbfoKgeYTSAj3SLvw8_0XKHUU",
+        countdown: "00j 42m",
+        urgent: true,
+        secondsLeft: 2520,
+        openBid: 3000000,
+        currentBid: 4600000,
+        incrementLabel: "+Kelipatan 200rb",
+        topBidder: "Siti Rahma (Product)",
+        closeDate: "Tutup: 11 Des 2026, 11:00 WIB",
+        biddersCount: 19,
+        isTop: true
+      },
+      {
+        id: "dell-ultrasharp-27",
+        title: "Dell UltraSharp 27\" 4K USB-C Hub",
+        description: "Layar IPS bebas dead pixel, warna akurat sRGB 99%, termasuk kabel USB-C 90W.",
+        category: "Perangkat Kerja",
+        status: "Sedang Berlangsung",
+        image: "https://lh3.googleusercontent.com/aida/ALJJyrAO5ODqwcMUpcV1Uu74vM_8DWgBv_cChwlYVFpbkjkTgnjrSnF333e9uAgXV-4qJ0iF5cczM9BnEbQJabmHOhR0tldMfx97VLZXSCdO6DNueuBRunGEsnOloX--lW_vsmzlf5PESzHD0zGk7f0FN-CQXLIKkQFN5lLzi9gAGN5KjDTiDN9ylAklrDWF1oGUOM5UXubziUwmAL7yLyoy4UxhyIYWsQZm4-S5NztouAer-Qxs-o6n6vGZDrOjrMY_",
+        countdown: "05j 30m",
+        urgent: false,
+        secondsLeft: 19800,
+        openBid: 2200000,
+        currentBid: 3100000,
+        incrementLabel: "+Kelipatan 100rb",
+        topBidder: "Dimas Saputra (Engineering)",
+        closeDate: "Tutup: 15 Des 2026, 17:00 WIB",
+        biddersCount: 16,
+        isTop: true
+      },
+      {
+        id: "keychron-q1-custom",
+        title: "Keychron Q1 Pro Mechanical Gasket",
+        description: "Body aluminium CNC warna warm cream, switch linear halus, koneksi wireless tri-mode.",
+        category: "Aksesoris",
+        status: "Sedang Berlangsung",
+        image: "https://lh3.googleusercontent.com/aida/ALJJyrDIinm1Lp5VP8BrtzUtpxH6gS-Pd6fce1cLjjDSVL_MNxcE7hM2c-lEQqea0GpU-ODyKSqxRmACPdfm0kzxgULwr8iOQLHB9l4jyoNJMmYO3r_hg3ffC80TOq22v3p0IO3ti21M7NdCL7lGRJT91_XpNGiZAvg1MRH-UIGilsYuGJpuv8d9063C5OnEzTwS-cPHNW1lOqebYNVjQY2HSyGGEjgp0wmvfjGN05-6eUEMjeDju2pxeW7Ms3c",
+        countdown: "01j 50m",
+        urgent: false,
+        secondsLeft: 6600,
+        openBid: 750000,
+        currentBid: 1250000,
+        incrementLabel: "+Kelipatan 50rb",
+        topBidder: "Raka Pratama (Design)",
+        closeDate: "Tutup: 14 Des 2026, 16:00 WIB",
+        biddersCount: 15,
+        isTop: true
+      },
+      {
+        id: "ipad-pro-129-m2",
+        title: "iPad Pro 12.9\" M2 256GB + Pencil",
+        description: "Layar Liquid Retina XDR mulus tanpa goresan, lengkap Apple Pencil Gen 2.",
+        category: "Elektronik",
+        status: "Sedang Berlangsung",
+        image: "https://lh3.googleusercontent.com/aida/ALJJyrDggVOz4iZlu0Si8qyXrqIWJ8yJOO6X33awH514J1blub1fuwiyGyUYsYCTJ7VcBysU6OkZaDU6fWWHQg0Difb92RoUunHZG-Wmxf5d-dYx7ZsqPZIXsKYg6-Q-HYDUy01Bvne0KJBVQYPJqYFbwEmJWrJ2s29j6jxj7dd3fyiRUqBI-rxF6hsKodIIw-glPUbNEVFlpAZKtcvrs_qOLwc7KLiLRZ2uAgRV-nB0Kr_iuwBekHZ-dQ",
+        countdown: "08j 12m",
+        urgent: false,
+        secondsLeft: 29520,
+        openBid: 6500000,
+        currentBid: 7800000,
+        incrementLabel: "+Kelipatan 250rb",
+        topBidder: "Nadia Putri (Marketing)",
+        closeDate: "Tutup: 16 Des 2026, 15:00 WIB",
+        biddersCount: 12,
+        isTop: false
+      },
+      {
+        id: "standing-desk-oak",
+        title: "Meja Kerja Electric Standing Oak 140cm",
+        description: "Top table kayu oak solid ketebalan 2.5cm, dual motor hening dengan memori ketinggian.",
+        category: "Furnitur",
+        status: "Sedang Berlangsung",
+        image: "https://lh3.googleusercontent.com/aida/ALJJyrCAxyS1pCuBiwCfIwyuBThOaprcI9_YeB6FzXpTRu0mndHbJTREjOoUDnf6Hn5S6ro4iG4yzwKypVUn_a8HhtxA3kGl0A3viiKzQLfQ_NqR9W1j1bF2LFoW6VhUpYfzlRgvAzllP2TwIe0DYBo373QIHcF4OY4108cOaWadO3Y7Q6QQ94mEQxUYbZ1GVGMOdDwoqO2-FU1HbMIOm3Nj2Q--wEvn87-VHBHNAYwerctQ2TgrbPHa9-JMeCmgFg",
+        countdown: "12j 05m",
+        urgent: false,
+        secondsLeft: 43500,
+        openBid: 1800000,
+        currentBid: 2550000,
+        incrementLabel: "+Kelipatan 150rb",
+        topBidder: "Fajar Nugroho (Operations)",
+        closeDate: "Tutup: 17 Des 2026, 12:00 WIB",
+        biddersCount: 9,
+        isTop: false
+      },
+      {
+        id: "sony-wh1000xm5",
+        title: "Sony WH-1000XM5 Wireless ANC",
+        description: "Bantalan telinga bersih terawat, hardcase original tersedia, daya tahan baterai 30 jam.",
+        category: "Aksesoris",
+        status: "Sedang Berlangsung",
+        image: "https://lh3.googleusercontent.com/aida/ALJJyrDQwbZsQgfG5P4prnqdxJZ3PLKqNRbcYxIIHMWRk91ZA8DdE3cridkvw4qykgtHC-F-QJyYPk2JSxQVhXNR5VMJ6utd-XfIN_1yHQmdm8kdmeW32dEX7ymLgkRJ-zCcCsCX7vjq60RjBdEqk55yCXAcf15Q5nLzOBdV7PldmmPwypRdCHy79TudaXsfyMltO5btoz_6Gkr2y5OF3fjL2MGGSboDMgiGe84-TP9wYwm45_2nbvZBLkNe1RN14d0",
+        countdown: "03j 45m",
+        urgent: false,
+        secondsLeft: 13500,
+        openBid: 1200000,
+        currentBid: 1850000,
+        incrementLabel: "+Kelipatan 50rb",
+        topBidder: "Larasati Dewi (People)",
+        closeDate: "Tutup: 15 Des 2026, 18:00 WIB",
+        biddersCount: 11,
+        isTop: false
+      },
+      {
+        id: "sony-alpha-a7c",
+        title: "Kamera Mirrorless Alpha A7C + 35mm",
+        description: "Shutter count rendah 4.200, unit eks dokumentasi studio internal, lensa bersih tanpa jamur.",
+        category: "Perangkat Kerja",
+        status: "Akan Datang",
+        image: "https://lh3.googleusercontent.com/aida/ALJJyrCI9jwO515EfcbDNQm7LmnsdQ-lFM255ps7o2IBgVYATMDx5hJCFEI3QIHruGtBN27uJS0Kqewh4nwcFrCP1pypss3HfUnJII_ASl5DEKfpmVYGrn8p6tz5x5UE9YmVogyqVgr0sDcs3pU5kPkL9PacpQonWuACbUqAxrFmfC6KNzVNP1Zk1OfO-oDRyyhhevUJemzwGsIpI1WsIUQKMXUNGFm9vFUZhxHAxICccKrK95qiZF704jka",
+        countdown: "Mulai 16 Des",
+        urgent: false,
+        secondsLeft: 86400,
+        openBid: 11000000,
+        currentBid: 11000000,
+        incrementLabel: "+Kelipatan 500rb",
+        topBidder: "Belum Ada Penawar",
+        closeDate: "Tutup: 20 Des 2026, 15:00 WIB",
+        biddersCount: 0,
+        isTop: false
+      }
+    ];
+
+    function formatRupiah(amount) {
+      return "Rp " + amount.toLocaleString("id-ID");
+    }
+
+    function createAuctionCardHTML(item, showHotBadge) {
+      const countdownClass = item.urgent
+        ? "bg-urgent text-on-urgent"
+        : "bg-dark-scrim text-on-dark-scrim";
+
+      const hotBadgeHTML = showHotBadge
+        ? `<span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-terracotta text-on-terracotta font-label text-label-sm">
+             <span class="material-symbols-outlined text-label-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">local_fire_department</span>
+             <span data-design-text-token="label-sm">${item.biddersCount} Penawar</span>
+           </span>`
+        : "";
+
+      return `
+        <article
+          data-component-id="card-action"
+          data-component-type="card"
+          data-component-variant="action"
+          class="bg-surface border border-border-warm rounded-lg overflow-hidden flex flex-col h-full transition-transform duration-card-hover ease-card-hover hover:-translate-y-0.5 hover:shadow-lg"
+        >
+          <div class="relative aspect-square w-full bg-surface-highlight overflow-hidden shrink-0">
+            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" />
+            <div class="absolute inset-x-sm top-sm flex items-center justify-between gap-xs">
+              <span class="px-sm py-xs rounded-full bg-surface-elevated border border-border-warm font-label text-label-sm text-on-surface truncate">
+                <span data-design-text-token="label-sm">${item.category}</span>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full ${countdownClass} font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">hourglass_top</span>
+                <span data-design-text-token="label-sm">${item.countdown}</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="p-lg flex-1 flex flex-col justify-between gap-md bg-surface">
+            <header class="flex flex-col gap-xs pb-xs">
+              ${hotBadgeHTML ? `<div class="mb-xs">${hotBadgeHTML}</div>` : ""}
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface line-clamp-2">${item.title}</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant line-clamp-2">${item.description}</p>
+            </header>
+
+            <div class="flex flex-col gap-md">
+              <div class="flex flex-col gap-xs pt-sm border-t border-border-warm">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Open Bid: ${formatRupiah(item.openBid)}</span>
+                <div class="flex items-center justify-between gap-xs flex-wrap">
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-terracotta tabular-nums">${formatRupiah(item.currentBid)}</span>
+                  <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-terracotta-tint text-on-terracotta-tint font-label text-label-sm tabular-nums whitespace-nowrap">${item.incrementLabel}</span>
+                </div>
+              </div>
+
+              <div class="px-md py-sm rounded bg-surface-highlight border border-border-warm flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-md text-terracotta shrink-0" aria-hidden="true">emoji_events</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-highlight truncate">Top Bid: ${item.topBidder}</span>
+              </div>
+
+              <div class="flex items-center gap-xs text-on-surface-variant">
+                <span class="material-symbols-outlined text-label-lg shrink-0" aria-hidden="true">event</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">${item.closeDate}</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="px-lg pb-lg bg-surface">
+            <a
+              href="../dashboard-lelang/DashboardLelang.html"
+              data-component-id="button-primary"
+              data-component-type="button"
+              data-component-variant="primary"
+              class="w-full inline-flex items-center justify-center gap-xs px-md py-md rounded bg-terracotta text-on-terracotta hover:bg-terracotta-hover transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta whitespace-nowrap"
+            >
+              <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">Masuk Dashboard Lelang →</span>
+            </a>
+          </footer>
+        </article>
+      `;
+    }
+
+    function renderTopLelang() {
+      const container = document.getElementById("top-lelang-grid");
+      const topItems = AUCTION_ITEMS.filter(item => item.isTop).slice(0, 4);
+      container.innerHTML = topItems.map(item => createAuctionCardHTML(item, true)).join("");
+    }
+
+    function renderCatalog() {
+      const searchQuery = document.getElementById("catalog-search").value.trim().toLowerCase();
+      const sortValue = document.getElementById("catalog-sort").value;
+      const selectedCategories = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(el => el.value);
+      const selectedStatuses = Array.from(document.querySelectorAll('input[name="status"]:checked')).map(el => el.value);
+      const minPriceVal = document.getElementById("price-min").value;
+      const maxPriceVal = document.getElementById("price-max").value;
+      const minPrice = minPriceVal ? Number(minPriceVal) : 0;
+      const maxPrice = maxPriceVal ? Number(maxPriceVal) : Infinity;
+
+      let filtered = AUCTION_ITEMS.filter(item => {
+        const matchesSearch = !searchQuery ||
+          item.title.toLowerCase().includes(searchQuery) ||
+          item.description.toLowerCase().includes(searchQuery) ||
+          item.category.toLowerCase().includes(searchQuery);
+        const matchesCategory = selectedCategories.includes(item.category);
+        const matchesStatus = selectedStatuses.includes(item.status);
+        const matchesPrice = item.currentBid >= minPrice && item.currentBid <= maxPrice;
+        return matchesSearch && matchesCategory && matchesStatus && matchesPrice;
+      });
+
+      if (sortValue === "ending-soon") {
+        filtered.sort((a, b) => a.secondsLeft - b.secondsLeft);
+      } else if (sortValue === "highest-price") {
+        filtered.sort((a, b) => b.currentBid - a.currentBid);
+      } else if (sortValue === "most-popular") {
+        filtered.sort((a, b) => b.biddersCount - a.biddersCount);
+      }
+
+      const grid = document.getElementById("catalog-grid");
+      const emptyState = document.getElementById("catalog-empty");
+      const countEl = document.getElementById("catalog-count");
+
+      countEl.textContent = `Menampilkan ${filtered.length} dari ${AUCTION_ITEMS.length} aset lelang`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        emptyState.classList.add("flex");
+      } else {
+        emptyState.classList.add("hidden");
+        emptyState.classList.remove("flex");
+        grid.innerHTML = filtered.map(item => createAuctionCardHTML(item, false)).join("");
+      }
+    }
+
+    // Navbar scroll behavior: transparent over hero, solid cream-canvas when scrolled
+    const navbar = document.getElementById("main-navbar");
+    function updateNavbarOnScroll() {
+      if (window.scrollY > 80) {
+        navbar.classList.remove("bg-gradient-to-b", "from-dark-scrim/60", "to-transparent", "text-on-dark-scrim");
+        navbar.classList.add("bg-cream-canvas", "text-on-cream-canvas", "border-b", "border-border-warm", "shadow-sm");
+      } else {
+        navbar.classList.add("bg-gradient-to-b", "from-dark-scrim/60", "to-transparent", "text-on-dark-scrim");
+        navbar.classList.remove("bg-cream-canvas", "text-on-cream-canvas", "border-b", "border-border-warm", "shadow-sm");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderTopLelang();
+      renderCatalog();
+      updateNavbarOnScroll();
+
+      window.addEventListener("scroll", updateNavbarOnScroll, { passive: true });
+      document.getElementById("catalog-search").addEventListener("input", renderCatalog);
+      document.getElementById("catalog-sort").addEventListener("change", renderCatalog);
+      document.getElementById("price-min").addEventListener("input", renderCatalog);
+      document.getElementById("price-max").addEventListener("input", renderCatalog);
+      document.querySelectorAll('input[name="category"], input[name="status"]').forEach(el => {
+        el.addEventListener("change", renderCatalog);
+      });
+
+      document.getElementById("reset-filters-btn").addEventListener("click", () => {
+        document.getElementById("catalog-search").value = "";
+        document.getElementById("price-min").value = "";
+        document.getElementById("price-max").value = "";
+        document.getElementById("catalog-sort").value = "ending-soon";
+        document.querySelectorAll('input[name="category"], input[name="status"]').forEach(el => {
+          el.checked = true;
+        });
+        renderCatalog();
+      });
+
+      document.getElementById("nav-search-btn").addEventListener("click", () => {
+        const searchInput = document.getElementById("catalog-search");
+        document.getElementById("katalog").scrollIntoView({ behavior: "smooth" });
+        setTimeout(() => searchInput.focus(), 400);
+      });
+    });
+  </script>
+
+
+</body></html>

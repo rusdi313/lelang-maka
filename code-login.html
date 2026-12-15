@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lelang.maka.id — Masuk Portal Lelang Internal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'terracotta': '#9E5B2B',
+        'on-terracotta': '#FFFFFF',
+        'terracotta-hover': '#7D451E',
+        'terracotta-tint': '#FFEDE4',
+        'on-terracotta-tint': '#512400',
+        'cream-canvas': '#EDE8D8',
+        'on-cream-canvas': '#1F1D1A',
+        'surface': '#FAF8F2',
+        'on-surface': '#1F1D1A',
+        'surface-elevated': '#FFFFFF',
+        'on-surface-elevated': '#1F1D1A',
+        'surface-highlight': '#F6F1E0',
+        'on-surface-highlight': '#512400',
+        'on-surface-variant': '#6E685F',
+        'border-warm': '#DDD6C5',
+        'border-strong': '#CBC6B7',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5E9',
+        'on-success-tint': '#003909',
+        'urgent': '#C62828',
+        'on-urgent': '#FFFFFF',
+        'urgent-tint': '#FFEDEA',
+        'on-urgent-tint': '#690007',
+        'dark-scrim': '#1F1D1A',
+        'on-dark-scrim': '#FAF8F2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '56px',
+        'page-x': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0em', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-cream-canvas text-on-cream-canvas font-body antialiased selection:bg-terracotta selection:text-on-terracotta" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <main class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Half (50% width): Full-height Architectural Photography & Editorial Caption -->
+    <section aria-label="Atmosfer ruang kerja MAKA" class="relative hidden lg:flex min-h-[1024px] items-end overflow-hidden bg-dark-scrim" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAPnDO2kWloeJiao0b_U3sH5x_RDPD_PX5nPBWP0zjmWJwwXah1J3Hd_DjtVlq9Vcm8ojway2G-CtGQV4i_pLcFxySb288wdtGJYuxMEzvP6-tk7iz2Tb2syUwl3oZfllz7Ji_DI3Vqbhc35qHr09Er-_fPDlRzTvRCYLsgLa0CrcPahqK6EFlQqdQigNptk_oIDTvnSvYgSHb-g627MG8P5biqFaR6hvXZyF22ww1iCExilixRETlpxMSCEaeAuYvegqhNPsA" alt="Ruang lounge arsitektural MAKA dengan furnitur kayu oak dan cahaya matahari hangat" class="absolute inset-0 w-full h-full object-cover object-center">
+      <div class="absolute inset-0 bg-gradient-to-t from-dark-scrim/85 via-dark-scrim/30 to-transparent"></div>
+
+      <div class="relative z-10 p-page-x pb-3xl max-w-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-cream-canvas">
+          LELANG.MAKA.ID • PERIODE DESEMBER 2026
+        </span>
+        <p data-design-text-token="title-lg" class="font-display text-title-lg text-on-dark-scrim text-pretty">
+          Kurasi aset kantor terbaik untuk mendukung ruang kerja Anda di rumah maupun studio.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Half (50% width): Solid Warm Cream (#EDE8D8) Login Container -->
+    <section aria-label="Formulir masuk karyawan" class="min-h-[1024px] bg-cream-canvas flex items-center justify-center p-2xl md:p-page-x" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="w-full max-w-md flex flex-col gap-2xl">
+
+        <!-- Centered Geometric Circular "MAKA" Logo + Welcoming Header -->
+        <header class="flex flex-col items-center text-center gap-lg">
+          <div class="w-14 h-14 rounded-full bg-terracotta text-on-terracotta flex items-center justify-center shadow-sm">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"></circle>
+              <path d="M7.5 15.5V9L12 13L16.5 9V15.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-terracotta-hover">MAKA ASSET AUCTION</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-cream-canvas">
+              Portal Lelang Internal
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-cream-canvas/85">
+              Masuk menggunakan Nomor Induk Pegawai (NIP) Anda.
+            </p>
+          </div>
+        </header>
+
+        <!-- Clean Login Form -->
+        <form id="login-form" class="flex flex-col gap-lg" novalidate>
+          <!-- Field 1: Nomor Induk Pegawai (NIP) -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-cream-canvas">Nomor Induk Pegawai (NIP)</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-md text-on-surface-variant text-title-lg pointer-events-none">badge</span>
+              <input id="nip-input" type="text" inputmode="numeric" autocomplete="username" placeholder="Contoh: 20240819" required class="w-full pl-3xl pr-lg py-md rounded bg-surface border border-border-warm font-body text-body-lg text-on-surface placeholder:text-on-surface-variant tabular-nums focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+            </div>
+          </label>
+
+          <!-- Field 2: PIN Verifikasi (6 Digit) with Eye Toggle -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-cream-canvas">PIN Verifikasi (6 Digit)</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-md text-on-surface-variant text-title-lg pointer-events-none">lock</span>
+              <input id="pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••••" required class="w-full pl-3xl pr-3xl py-md rounded bg-surface border border-border-warm font-body text-body-lg text-on-surface placeholder:text-on-surface-variant tracking-widest tabular-nums focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <button id="toggle-pin-btn" type="button" aria-label="Tampilkan PIN verifikasi" class="absolute right-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded">
+                <span id="toggle-pin-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <!-- Full-width Primary Terracotta Submit Button -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-sm inline-flex items-center justify-center gap-sm px-xl py-lg rounded bg-terracotta text-on-terracotta hover:bg-terracotta-hover transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Masuk ke Portal Lelang</span>
+          </button>
+        </form>
+
+        <!-- Subtle Footer Note -->
+        <footer class="pt-md border-t border-border-warm text-center">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-cream-canvas/80 text-pretty">
+            Data profil dan divisi Anda terhubung otomatis dengan database karyawan MAKA.
+          </p>
+        </footer>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pinInput = document.getElementById("pin-input");
+    const toggleBtn = document.getElementById("toggle-pin-btn");
+    const toggleIcon = document.getElementById("toggle-pin-icon");
+
+    toggleBtn.addEventListener("click", () => {
+      const isPassword = pinInput.type === "password";
+      pinInput.type = isPassword ? "text" : "password";
+      toggleIcon.textContent = isPassword ? "visibility_off" : "visibility";
+      toggleBtn.setAttribute("aria-label", isPassword ? "Sembunyikan PIN verifikasi" : "Tampilkan PIN verifikasi");
+    });
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      window.location.href = "../katalog-lelang/KatalogLelang.html";
+    });
+  </script>
+
+
+</body></html>

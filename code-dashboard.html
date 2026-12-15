@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lelang.maka.id — Dashboard Lelang MacBook Pro M1 14-inch</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'terracotta': '#9E5B2B',
+        'on-terracotta': '#FFFFFF',
+        'terracotta-hover': '#7D451E',
+        'terracotta-tint': '#FFEDE4',
+        'on-terracotta-tint': '#512400',
+        'cream-canvas': '#EDE8D8',
+        'on-cream-canvas': '#1F1D1A',
+        'surface': '#FAF8F2',
+        'on-surface': '#1F1D1A',
+        'surface-elevated': '#FFFFFF',
+        'on-surface-elevated': '#1F1D1A',
+        'surface-highlight': '#F6F1E0',
+        'on-surface-highlight': '#512400',
+        'on-surface-variant': '#6E685F',
+        'border-warm': '#DDD6C5',
+        'border-strong': '#CBC6B7',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E8F5E9',
+        'on-success-tint': '#003909',
+        'urgent': '#C62828',
+        'on-urgent': '#FFFFFF',
+        'urgent-tint': '#FFEDEA',
+        'on-urgent-tint': '#690007',
+        'dark-scrim': '#1F1D1A',
+        'on-dark-scrim': '#FAF8F2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '56px',
+        'page-x': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0em', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-cream-canvas text-on-cream-canvas font-body antialiased selection:bg-terracotta selection:text-on-terracotta" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Minimal Top Navbar with Breadcrumb & Profile Pill -->
+  <header class="sticky top-0 z-40 bg-surface border-b border-border-warm">
+    <div class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x h-20 flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-lg min-w-0">
+        <a href="../katalog-lelang/KatalogLelang.html" class="inline-flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-full pr-sm" aria-label="Kembali ke beranda lelang.maka.id">
+          <span class="w-9 h-9 rounded-full bg-terracotta text-on-terracotta flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"></circle>
+              <path d="M7.5 15.5V9L12 13L16.5 9V15.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <span data-design-text-token="title-lg" class="font-display text-title-lg tracking-wider uppercase text-on-surface">MAKA</span>
+        </a>
+
+        <span class="h-5 w-px bg-border-warm hidden sm:block" aria-hidden="true"></span>
+
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs text-on-surface-variant min-w-0 truncate">
+          <a href="../katalog-lelang/KatalogLelang.html" data-design-text-token="label-md" class="font-label text-label-md text-terracotta-hover hover:underline whitespace-nowrap">Beranda</a>
+          <span class="material-symbols-outlined text-label-lg shrink-0" aria-hidden="true">chevron_right</span>
+          <a href="../katalog-lelang/KatalogLelang.html#katalog" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant hover:text-on-surface whitespace-nowrap hidden sm:inline">Elektronik</a>
+          <span class="material-symbols-outlined text-label-lg shrink-0 hidden sm:inline" aria-hidden="true">chevron_right</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">MacBook Pro M1 14-inch</span>
+        </nav>
+      </div>
+
+      <div class="inline-flex items-center gap-sm pl-xs pr-md py-xs rounded-full bg-cream-canvas border border-border-warm text-on-cream-canvas shrink-0">
+        <span class="w-7 h-7 rounded-full bg-terracotta text-on-terracotta flex items-center justify-center font-label text-label-sm">BS</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-cream-canvas whitespace-nowrap hidden sm:inline">Budi Santoso • IT Dept</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x py-2xl lg:py-3xl">
+    <!-- Asymmetric Two-Column Main Cockpit: 45% Left / 55% Right -->
+    <div class="flex flex-col lg:flex-row items-start gap-2xl lg:gap-3xl">
+
+      <!-- Left Column (45% width — Asset Showcase) -->
+      <section aria-label="Galeri dan Detail Aset" class="w-full lg:w-[45%] flex flex-col gap-xl lg:sticky lg:top-28">
+        <!-- Main Image Gallery -->
+        <div class="bg-surface border border-border-warm rounded-lg p-lg flex flex-col gap-lg">
+          <div class="relative aspect-square w-full rounded bg-surface-highlight overflow-hidden border border-border-warm">
+            <img id="gallery-main-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBZH4OdzNzNK9y4pm4b0O5rUPexnLFO7SlHVPuvj_bcjYomgc4m_x0lks6F9Z1Z0dbnyx9Y2GrP2mf3iOlZpdoGa6eEX558VWQc-sVCYdAi6bWc4BNFMd3PBoI6nNPucAD3zLvL18iBCESYc6FnD5BL6zq1hftUa6G2XLBAvPepS2yiTP5xYi2IPY22xHwLl208sUVFLusJ_qkkUWk7f1qUEo7Qx0IovyVeLbvg7ULTDJjRDsLHRhJ4Vqg" alt="MacBook Pro M1 14-inch Space Gray tampak utama" class="w-full h-full object-cover">
+            <span class="absolute top-md left-md px-md py-xs rounded-full bg-surface-elevated border border-border-warm font-label text-label-sm text-on-surface">
+              <span data-design-text-token="label-sm">Elektronik</span>
+            </span>
+          </div>
+
+          <!-- 4 Clickable Thumbnail Previews -->
+          <div class="grid grid-cols-4 gap-md" role="group" aria-label="Pilih foto aset">
+            <button type="button" data-gallery-src="../../images/item_macbook_pro.jpg" data-gallery-alt="MacBook Pro M1 14-inch Space Gray tampak utama" aria-pressed="true" class="gallery-thumb aspect-square rounded overflow-hidden border-2 border-terracotta ring-2 ring-terracotta/30 bg-surface-highlight focus-visible:outline-none">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZH4OdzNzNK9y4pm4b0O5rUPexnLFO7SlHVPuvj_bcjYomgc4m_x0lks6F9Z1Z0dbnyx9Y2GrP2mf3iOlZpdoGa6eEX558VWQc-sVCYdAi6bWc4BNFMd3PBoI6nNPucAD3zLvL18iBCESYc6FnD5BL6zq1hftUa6G2XLBAvPepS2yiTP5xYi2IPY22xHwLl208sUVFLusJ_qkkUWk7f1qUEo7Qx0IovyVeLbvg7ULTDJjRDsLHRhJ4Vqg" alt="Tampak depan 3/4" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-gallery-src="../../images/macbook_gallery_keyboard.jpg" data-gallery-alt="Detail keyboard dan trackpad MacBook Pro 14-inch" aria-pressed="false" class="gallery-thumb aspect-square rounded overflow-hidden border border-border-warm hover:border-terracotta bg-surface-highlight transition-colors duration-state-change focus-visible:outline-none">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAk0IwtRZKMA7irqLHRrLPfRrKR75uco3ZBHREqXYbv4lW2zqqKY6ti54ZJBVsxkwJ40Ba2Xc-UJIsIwgb8WJ74cX2Pu9r7Bh4tyPP6WSftpM_lB87_yNkonOiyw0C9-F0JO--X3pQLrRjWPbj45tC7y4jLe1YVbpTCFPkVQ8D67LIkAiqcUx9T3d16jkCHBW71_0OdyTI87elAC12ZgaHWpgEJEYLorjBBNYb6084LsbdTJ5e2NfRl_kXDzFKFc3DcHA" alt="Detail keyboard" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-gallery-src="../../images/macbook_gallery_ports.jpg" data-gallery-alt="Detail port MagSafe dan Thunderbolt MacBook Pro 14-inch" aria-pressed="false" class="gallery-thumb aspect-square rounded overflow-hidden border border-border-warm hover:border-terracotta bg-surface-highlight transition-colors duration-state-change focus-visible:outline-none">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCUc2xzfSdrIhOsocGwsin7D1tGJR5TeeCheCC8QRew8sq9ldsm7wooHrq2qMzTD-8VquX5DrgKDF85MGS74ZbfqQ7oURoaAI7MOAXmY_yg-cVCirB0moCrD-E2xFUqfp3n6UhTU2rN1qyYaCpGY5cXW7VNNKk8C6Bx9Aklrsn5_1gW1RdDsm02VAKr7OBZ3o0l-WrwcIeXVoQ5p6QkGZUxSEL7lFsus9s_AzU93a1PtbLeTwDaN4eN83x3fS0VXA" alt="Detail port" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-gallery-src="../../images/macbook_gallery_box.jpg" data-gallery-alt="Kelengkapan box dan charger MagSafe original" aria-pressed="false" class="gallery-thumb aspect-square rounded overflow-hidden border border-border-warm hover:border-terracotta bg-surface-highlight transition-colors duration-state-change focus-visible:outline-none">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrByzUNOe_WAu-xZcPE88lB6VvYKcgwb_B9FDjW6RHgKHqj1774zXyQ4ATm8ds1vqmVGkEwPtRneB-R9s1iL8b5YrQjtIABceXzS2hFLN7Y6vXjlaKrz4p6L6Yh-vpbS1YcXwpnchxHwRqzVpj99NVYqxkyMNuQIOxZIrnKy9CYEU7tDxcdFJlmJGgOcmdp3SzgGGND0Bu6Ap_ek1pc3RTrYtIa3cYTUUtL7otgQBKjj5i4-TCzfOgWUGvQ8_m8" alt="Kelengkapan box" class="w-full h-full object-cover">
+            </button>
+          </div>
+        </div>
+
+        <!-- Clean Tabbed Content Card -->
+        <div class="bg-surface border border-border-warm rounded-lg overflow-hidden">
+          <div role="tablist" aria-label="Informasi detail aset" class="grid grid-cols-3 border-b border-border-warm bg-surface-highlight">
+            <button type="button" role="tab" aria-selected="true" data-tab-target="tab-deskripsi" class="asset-tab px-md py-md font-label text-label-md text-terracotta-hover border-b-2 border-terracotta bg-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Deskripsi Barang</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab-target="tab-spesifikasi" class="asset-tab px-md py-md font-label text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Kondisi &amp; Spesifikasi</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab-target="tab-pengambilan" class="asset-tab px-md py-md font-label text-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Ketentuan Pengambilan</span>
+            </button>
+          </div>
+
+          <div class="p-xl">
+            <div id="tab-deskripsi" role="tabpanel" class="tab-panel flex flex-col gap-md">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                Unit eks perangkat kerja tim Engineering MAKA yang telah melalui proses penghapusan data (factory reset) dan verifikasi kelayakan oleh tim IT Operations. Bodi aluminium Space Gray terjaga mulus 95% tanpa penyok.
+              </p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Layar Liquid Retina XDR 14,2 inci bersih tanpa dead pixel maupun bekas keyboard. Disertakan lengkap dengan adaptor daya MagSafe 3 67W dan kabel braided original beserta dus resmi kantor.
+              </p>
+            </div>
+
+            <div id="tab-spesifikasi" role="tabpanel" class="tab-panel hidden flex-col gap-sm">
+              <dl class="grid grid-cols-2 gap-y-sm gap-x-lg">
+                <dt data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Prosesor</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Apple M1 Pro (8-core CPU, 14-core GPU)</dd>
+                <dt data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Memori &amp; Penyimpanan</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface">16GB Unified Memory / 512GB SSD</dd>
+                <dt data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Kesehatan Baterai</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">92% (Cycle Count: 148)</dd>
+                <dt data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Kondisi Fisik</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Grade A (Mulus 95%, fungsi 100% normal)</dd>
+              </dl>
+            </div>
+
+            <div id="tab-pengambilan" role="tabpanel" class="tab-panel hidden flex-col gap-md">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                1. Pemenang lelang wajib menyelesaikan pelunasan melalui potong gaji atau transfer rekening operasional MAKA maksimal 2×24 jam setelah penutupan.
+              </p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                2. Pengambilan unit dilakukan langsung di meja IT Asset Management (Lantai 4, Head Office) dengan menunjukkan kartu identitas karyawan (ID Card).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column (55% width — Live Bidding Control Panel) -->
+      <section aria-label="Panel Kontrol Penawaran Langsung" class="w-full lg:w-[55%] flex flex-col gap-xl">
+
+        <!-- Header: Asset Code Badge, Title, Live Status Pill -->
+        <header class="flex flex-col gap-md">
+          <div class="flex flex-wrap items-center gap-sm">
+            <span class="px-md py-xs rounded-full bg-surface border border-border-warm font-label text-label-sm text-on-surface tabular-nums">
+              <span data-design-text-token="label-sm">AST-2026-089</span>
+            </span>
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-sm">
+              <span class="w-2 h-2 rounded-full bg-success animate-pulse" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">LELANG SEDANG BERLANGSUNG</span>
+            </span>
+          </div>
+
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-cream-canvas text-balance">
+            MacBook Pro M1 14-inch 16GB/512GB — Space Gray
+          </h1>
+        </header>
+
+        <!-- Highlighted Status Card with #9E5B2B Border -->
+        <div class="bg-surface border-2 border-terracotta rounded-lg p-xl flex flex-col gap-xl">
+          <!-- Prominent Digital Countdown Timer Blocks -->
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant">Sisa Waktu Lelang</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-terracotta-hover tabular-nums">18 Penawar Aktif</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-md">
+              <div class="bg-surface-highlight border border-border-warm rounded p-md text-center flex flex-col items-center">
+                <span id="cd-days" data-design-text-token="headline-lg" class="font-display text-headline-lg text-on-surface tabular-nums">01</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Hari</span>
+              </div>
+              <div class="bg-surface-highlight border border-border-warm rounded p-md text-center flex flex-col items-center">
+                <span id="cd-hours" data-design-text-token="headline-lg" class="font-display text-headline-lg text-on-surface tabular-nums">04</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Jam</span>
+              </div>
+              <div class="bg-surface-highlight border border-border-warm rounded p-md text-center flex flex-col items-center">
+                <span id="cd-mins" data-design-text-token="headline-lg" class="font-display text-headline-lg text-on-surface tabular-nums">22</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Menit</span>
+              </div>
+              <div class="bg-surface-highlight border border-border-warm rounded p-md text-center flex flex-col items-center">
+                <span id="cd-secs" data-design-text-token="headline-lg" class="font-display text-headline-lg text-terracotta tabular-nums">10</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Detik</span>
+              </div>
+            </div>
+
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">
+              Dibuka: 11 Des 2026, 09:00 WIB • Ditutup: 15 Des 2026, 15:00 WIB
+            </p>
+          </div>
+
+          <!-- Side-by-Side Price Comparison -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg pt-lg border-t border-border-warm items-baseline">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Open Bid</span>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface-variant tabular-nums">Rp 1.500.000</span>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-terracotta-hover">Harga Tertinggi Saat Ini</span>
+              <span id="current-highest-bid" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface tabular-nums">Rp 2.400.000</span>
+            </div>
+          </div>
+
+          <!-- Warm Terracotta-Tinted Leader Banner -->
+          <div class="px-lg py-md rounded bg-terracotta-tint border border-terracotta/30 flex items-center gap-md">
+            <span class="w-9 h-9 rounded-full bg-terracotta text-on-terracotta flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">emoji_events</span>
+            </span>
+            <p id="current-leader-text" data-design-text-token="label-lg" class="font-label text-label-lg text-on-terracotta-tint">
+              Pemimpin Lelang Saat Ini: Andi Pratama — Divisi Finance
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Bidding Action Box -->
+        <div class="bg-surface border border-border-warm rounded-lg p-xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-md">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Ajukan Penawaran Anda</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Kelipatan bid minimal: Rp 100.000</span>
+          </div>
+
+          <!-- Primary Instant Action Button (#9E5B2B) -->
+          <button id="quick-bid-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-xl py-lg rounded bg-terracotta text-on-terracotta hover:bg-terracotta-hover transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+            <span id="quick-bid-label" data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Bid Cepat Rp 2.500.000</span>
+          </button>
+
+          <!-- Secondary Custom Bid Stepper + Outlined Button -->
+          <div class="flex flex-col sm:flex-row items-stretch gap-md">
+            <div class="flex items-center rounded border border-border-warm bg-surface-elevated overflow-hidden sm:w-64 shrink-0">
+              <button id="stepper-minus" type="button" aria-label="Kurangi penawaran Rp 100.000" class="w-12 h-12 flex items-center justify-center text-on-surface hover:bg-surface-highlight border-r border-border-warm transition-colors duration-state-change font-title text-title-lg">−</button>
+              <input id="custom-bid-input" type="text" readonly aria-label="Nominal penawaran kustom" value="Rp 2.500.000" class="flex-1 w-full text-center border-0 bg-transparent font-title text-title-md text-on-surface tabular-nums focus:ring-0">
+              <button id="stepper-plus" type="button" aria-label="Tambah penawaran Rp 100.000" class="w-12 h-12 flex items-center justify-center text-on-surface hover:bg-surface-highlight border-l border-border-warm transition-colors duration-state-change font-title text-title-lg">+</button>
+            </div>
+
+            <button id="custom-bid-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-sm px-xl py-md rounded border-2 border-terracotta text-terracotta-hover bg-surface hover:bg-terracotta-tint transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Ajukan Penawaran</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Bid History Table -->
+        <div class="bg-surface border border-border-warm rounded-lg overflow-hidden">
+          <div class="px-xl py-lg border-b border-border-warm flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Riwayat Penawaran Langsung</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Real-time Log</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-highlight border-b border-border-warm">
+                  <th data-design-text-token="label-md" class="px-xl py-md font-label text-label-md text-on-surface-variant">Penawar</th>
+                  <th data-design-text-token="label-md" class="px-lg py-md font-label text-label-md text-on-surface-variant">Divisi</th>
+                  <th data-design-text-token="label-md" class="px-lg py-md font-label text-label-md text-on-surface-variant text-right">Nominal Bid</th>
+                  <th data-design-text-token="label-md" class="px-xl py-md font-label text-label-md text-on-surface-variant text-right">Waktu</th>
+                </tr>
+              </thead>
+              <tbody id="bid-history-body" class="divide-y divide-border-warm">
+                <tr class="bg-terracotta-tint/40">
+                  <td data-design-text-token="label-md" class="px-xl py-md font-label text-label-md text-on-surface">Andi Pratama</td>
+                  <td data-design-text-token="body-md" class="px-lg py-md font-body text-body-md text-on-surface-variant">Finance</td>
+                  <td data-design-text-token="label-md" class="px-lg py-md font-label text-label-md text-terracotta-hover text-right tabular-nums">Rp 2.400.000</td>
+                  <td data-design-text-token="body-md" class="px-xl py-md font-body text-body-md text-on-surface-variant text-right tabular-nums">10 Des, 22:41 WIB</td>
+                </tr>
+                <tr>
+                  <td data-design-text-token="label-md" class="px-xl py-md font-label text-label-md text-on-surface">Raka Pratama</td>
+                  <td data-design-text-token="body-md" class="px-lg py-md font-body text-body-md text-on-surface-variant">Product Design</td>
+                  <td data-design-text-token="label-md" class="px-lg py-md font-label text-label-md text-on-surface text-right tabular-nums">Rp 2.300.000</td>
+                  <td data-design-text-token="body-md" class="px-xl py-md font-body text-body-md text-on-surface-variant text-right tabular-nums">10 Des, 21:18 WIB</td>
+                </tr>
+                <tr>
+                  <td data-design-text-token="label-md" class="px-xl py-md font-label text-label-md text-on-surface">Dimas Saputra</td>
+                  <td data-design-text-token="body-md" class="px-lg py-md font-body text-body-md text-on-surface-variant">Engineering</td>
+                  <td data-design-text-token="label-md" class="px-lg py-md font-label text-label-md text-on-surface text-right tabular-nums">Rp 2.100.000</td>
+                  <td data-design-text-token="body-md" class="px-xl py-md font-body text-body-md text-on-surface-variant text-right tabular-nums">10 Des, 19:05 WIB</td>
+                </tr>
+                <tr>
+                  <td data-design-text-token="label-md" class="px-xl py-md font-label text-label-md text-on-surface">Siti Rahma</td>
+                  <td data-design-text-token="body-md" class="px-lg py-md font-body text-body-md text-on-surface-variant">Product</td>
+                  <td data-design-text-token="label-md" class="px-lg py-md font-label text-label-md text-on-surface text-right tabular-nums">Rp 1.800.000</td>
+                  <td data-design-text-token="body-md" class="px-xl py-md font-body text-body-md text-on-surface-variant text-right tabular-nums">10 Des, 14:32 WIB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Bid Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-dark-scrim/60 items-center justify-center p-lg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-surface border border-border-warm rounded-lg max-w-md w-full p-2xl flex flex-col gap-lg shadow-xl">
+      <div class="flex items-start justify-between gap-md">
+        <h3 id="modal-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Konfirmasi Penawaran</h3>
+        <button id="modal-close-btn" type="button" aria-label="Tutup modal" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        Anda akan mengajukan penawaran mengikat untuk <strong class="text-on-surface">MacBook Pro M1 14-inch (AST-2026-089)</strong> sebesar:
+      </p>
+      <div class="bg-cream-canvas border border-border-warm rounded p-lg text-center">
+        <span id="modal-bid-amount" data-design-text-token="headline-lg" class="font-display text-headline-lg text-terracotta tabular-nums">Rp 2.500.000</span>
+      </div>
+      <div class="flex items-center gap-md">
+        <button id="modal-cancel-btn" type="button" class="flex-1 px-lg py-md rounded border border-border-warm bg-surface-elevated text-on-surface hover:bg-surface-highlight font-label text-label-lg">
+          <span data-design-text-token="label-lg">Batal</span>
+        </button>
+        <button id="modal-confirm-btn" type="button" class="flex-1 px-lg py-md rounded bg-terracotta text-on-terracotta hover:bg-terracotta-hover font-label text-label-lg">
+          <span data-design-text-token="label-lg">Ya, Ajukan Bid</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MIN_INCREMENT = 100000;
+    let currentHighestBid = 2400000;
+    let customBidValue = currentHighestBid + MIN_INCREMENT;
+    let pendingBidValue = customBidValue;
+
+    function formatRupiah(amount) {
+      return "Rp " + amount.toLocaleString("id-ID");
+    }
+
+    function syncBidControls() {
+      const nextMinBid = currentHighestBid + MIN_INCREMENT;
+      if (customBidValue < nextMinBid) {
+        customBidValue = nextMinBid;
+      }
+      document.getElementById("current-highest-bid").textContent = formatRupiah(currentHighestBid);
+      document.getElementById("quick-bid-label").textContent = "Bid Cepat " + formatRupiah(nextMinBid);
+      document.getElementById("custom-bid-input").value = formatRupiah(customBidValue);
+    }
+
+    // Gallery switching
+    document.querySelectorAll(".gallery-thumb").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mainImg = document.getElementById("gallery-main-img");
+        mainImg.src = btn.dataset.gallerySrc;
+        mainImg.alt = btn.dataset.galleryAlt;
+
+        document.querySelectorAll(".gallery-thumb").forEach(other => {
+          other.setAttribute("aria-pressed", "false");
+          other.classList.remove("border-2", "border-terracotta", "ring-2", "ring-terracotta/30");
+          other.classList.add("border", "border-border-warm");
+        });
+        btn.setAttribute("aria-pressed", "true");
+        btn.classList.remove("border", "border-border-warm");
+        btn.classList.add("border-2", "border-terracotta", "ring-2", "ring-terracotta/30");
+      });
+    });
+
+    // Tab switching
+    document.querySelectorAll(".asset-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const targetId = tab.dataset.tabTarget;
+        document.querySelectorAll(".asset-tab").forEach(other => {
+          other.setAttribute("aria-selected", "false");
+          other.classList.remove("text-terracotta-hover", "border-terracotta", "bg-surface");
+          other.classList.add("text-on-surface-variant", "border-transparent");
+        });
+        tab.setAttribute("aria-selected", "true");
+        tab.classList.remove("text-on-surface-variant", "border-transparent");
+        tab.classList.add("text-terracotta-hover", "border-terracotta", "bg-surface");
+
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+          if (panel.id === targetId) {
+            panel.classList.remove("hidden");
+            panel.classList.add("flex");
+          } else {
+            panel.classList.add("hidden");
+            panel.classList.remove("flex");
+          }
+        });
+      });
+    });
+
+    // Stepper controls
+    document.getElementById("stepper-minus").addEventListener("click", () => {
+      const nextMinBid = currentHighestBid + MIN_INCREMENT;
+      if (customBidValue - MIN_INCREMENT >= nextMinBid) {
+        customBidValue -= MIN_INCREMENT;
+        syncBidControls();
+      }
+    });
+
+    document.getElementById("stepper-plus").addEventListener("click", () => {
+      customBidValue += MIN_INCREMENT;
+      syncBidControls();
+    });
+
+    // Modal handling
+    const modal = document.getElementById("confirm-modal");
+    function openConfirmModal(amount) {
+      pendingBidValue = amount;
+      document.getElementById("modal-bid-amount").textContent = formatRupiah(amount);
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("quick-bid-btn").addEventListener("click", () => {
+      openConfirmModal(currentHighestBid + MIN_INCREMENT);
+    });
+
+    document.getElementById("custom-bid-btn").addEventListener("click", () => {
+      openConfirmModal(customBidValue);
+    });
+
+    document.getElementById("modal-close-btn").addEventListener("click", closeConfirmModal);
+    document.getElementById("modal-cancel-btn").addEventListener("click", closeConfirmModal);
+
+    document.getElementById("modal-confirm-btn").addEventListener("click", () => {
+      currentHighestBid = pendingBidValue;
+      customBidValue = currentHighestBid + MIN_INCREMENT;
+      syncBidControls();
+
+      document.getElementById("current-leader-text").textContent =
+        "Pemimpin Lelang Saat Ini: Budi Santoso — IT Dept";
+
+      const tbody = document.getElementById("bid-history-body");
+      tbody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-terracotta-tint/40"));
+      const newRow = document.createElement("tr");
+      newRow.className = "bg-terracotta-tint/40";
+      newRow.innerHTML = `
+        <td data-design-text-token="label-md" class="px-xl py-md font-label text-label-md text-on-surface">Budi Santoso (Anda)</td>
+        <td data-design-text-token="body-md" class="px-lg py-md font-body text-body-md text-on-surface-variant">IT Dept</td>
+        <td data-design-text-token="label-md" class="px-lg py-md font-label text-label-md text-terracotta-hover text-right tabular-nums">${formatRupiah(currentHighestBid)}</td>
+        <td data-design-text-token="body-md" class="px-xl py-md font-body text-body-md text-on-surface-variant text-right tabular-nums">Baru saja</td>
+      `;
+      tbody.prepend(newRow);
+      closeConfirmModal();
+    });
+
+    // Live 1-second countdown tick
+    let totalSeconds = (1 * 86400) + (4 * 3600) + (22 * 60) + 10;
+    setInterval(() => {
+      if (totalSeconds <= 0) return;
+      totalSeconds -= 1;
+      const d = Math.floor(totalSeconds / 86400);
+      const h = Math.floor((totalSeconds % 86400) / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+    }, 1000);
+  </script>
+
+
+</body></html>

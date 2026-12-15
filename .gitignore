@@ -1,0 +1,31 @@
+# Environment & Secret Files
+.env
+.env.*
+!.env.example
+*.local.php
+config/secrets.php
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+credentials*.json
+*service-account*.json
+
+# Runtime Storage, Rate Limits & Logs
+storage/rate_limits/*
+!storage/rate_limits/.gitkeep
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Dependencies & Build Artifacts
+vendor/
+node_modules/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
