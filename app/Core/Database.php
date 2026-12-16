@@ -36,8 +36,14 @@ class Database
             // Ensure MySQL session timezone matches PHP (Asia/Jakarta, +07:00)
             self::$instance->exec("SET time_zone = '+07:00'");
         } catch (PDOException $e) {
+            $logPath = dirname(__DIR__, 2) . '/storage/db_error.log';
+            @file_put_contents(
+                $logPath,
+                '[' . date('Y-m-d H:i:s') . '] DB connection error (' . $db['host'] . ' / ' . $db['name'] . '): ' . $e->getMessage() . "\n",
+                FILE_APPEND
+            );
             http_response_code(500);
-            exit('Database connection error. Check config/app.php.');
+            exit('Database connection error. Check .env or config/app.php.');
         }
 
         return self::$instance;
