@@ -206,16 +206,7 @@ class BiddingModel
                 return ['success' => false, 'status' => 422, 'message' => 'Nominal penawaran tidak valid.'];
             }
 
-            // 4. Validate increment rule against open_bid
-            if ($bidAmount < $openBid || (($bidAmount - $openBid) % $increment) !== 0) {
-                $pdo->rollBack();
-                return [
-                    'success' => false,
-                    'status' => 422,
-                    'message' => 'Nominal penawaran harus sesuai kelipatan Rp ' . number_format($increment, 0, ',', '.') . ' dari Open Bid.',
-                ];
-            }
-
+            // 4. Validate bid minimum and increment against current highest bid (or open_bid when no bids yet)
             if ($currentTop) {
                 $currentHighest = (int) round((float) $currentTop['bid_amount']);
                 $minRequired = $currentHighest + $increment;
@@ -225,6 +216,23 @@ class BiddingModel
                         'success' => false,
                         'status' => 422,
                         'message' => 'Penawaran minimal saat ini adalah Rp ' . number_format($minRequired, 0, ',', '.') . '.',
+                    ];
+                }
+                if ((($bidAmount - $currentHighest) % $increment) !== 0) {
+                    $pdo->rollBack();
+                    return [
+                        'success' => false,
+                        'status' => 422,
+                        'message' => 'Kenaikan penawaran harus sesuai kelipatan Rp ' . number_format($increment, 0, ',', '.') . ' dari harga tertinggi saat ini.',
+                    ];
+                }
+            } else {
+                if ($bidAmount < $openBid || (($bidAmount - $openBid) % $increment) !== 0) {
+                    $pdo->rollBack();
+                    return [
+                        'success' => false,
+                        'status' => 422,
+                        'message' => 'Nominal penawaran harus sesuai kelipatan Rp ' . number_format($increment, 0, ',', '.') . ' dari Open Bid.',
                     ];
                 }
             }
