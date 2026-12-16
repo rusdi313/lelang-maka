@@ -215,7 +215,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
       </div>
 
       <!-- Right Column: Sticky Interactive Bidding Sidebar Box (3 cols) -->
-      <aside aria-label="Panel Penawaran Cepat" class="lg:col-span-3 lg:sticky lg:top-[160px] flex flex-col gap-md">
+      <aside aria-label="Panel Penawaran Cepat" class="lg:col-span-3 lg:sticky lg:top-[88px] flex flex-col gap-md">
         <div class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md">
           <div class="flex flex-col gap-xs">
             <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-gray-caption">HARGA TERTINGGI SAAT INI</span>

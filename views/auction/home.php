@@ -54,7 +54,7 @@ require __DIR__ . '/../partials/user_navbar.php';
 require __DIR__ . '/../partials/bid_cart_drawer.php';
 ?>
 
-  <main class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x pt-lg pb-2xl flex flex-col gap-xl">
+  <main class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x pt-xl pb-2xl flex flex-col gap-xl">
 
     <!-- Section 1: Bento Hero Row (Category Sidebar Card + Hero Banner, scaled cleanly to fill 1 laptop screen with Section 2) -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch lg:min-h-[clamp(440px,calc(100vh-375px),680px)]">
@@ -115,7 +115,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
           </div>
         </div>
 
-        <a href="<?= Helpers::e(Helpers::baseUrl('/katalog')) ?>" class="w-full inline-flex items-center justify-center gap-xs px-md py-md rounded bg-surface border border-border-subtle font-label text-label-md text-on-surface hover:border-ink transition-colors">
+        <a href="<?= Helpers::e(Helpers::baseUrl('/katalog')) ?>" class="w-full inline-flex items-center justify-center gap-xs px-md py-md rounded bg-ink border border-border-subtle font-label text-label-md text-on-ink hover:bg-cold-blue transition-colors">
           <span>Jelajahi Semua Katalog →</span>
         </a>
       </aside>

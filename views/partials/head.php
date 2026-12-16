@@ -141,4 +141,4 @@ $bodyClass = $bodyClass ?? 'min-h-screen bg-white text-on-surface font-body anti
     [hidden] { display: none !important; }
   </style>
 </head>
-<body class="<?= Helpers::e($bodyClass) ?>">
+<body class="relative <?= Helpers::e($bodyClass) ?>">

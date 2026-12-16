@@ -206,7 +206,7 @@ $heroSlides = [
     <!-- Main Two-Column Catalog Section (Sticky Left Sidebar + Right Product Area) -->
     <section id="katalog-utama" class="bg-surface-elevated border border-border-subtle rounded-lg p-xl flex flex-col lg:flex-row items-start gap-2xl">
       <!-- Left Sticky Sidebar (24% width, stays fixed below sticky navbar when scrolling) -->
-      <aside aria-label="Filter dan kategori katalog" class="w-full lg:w-[24%] shrink-0 lg:sticky lg:top-[156px] lg:max-h-[calc(100vh-172px)] lg:overflow-y-auto flex flex-col gap-lg pr-0.5">
+      <aside aria-label="Filter dan kategori katalog" class="w-full lg:w-[24%] shrink-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-104px)] lg:overflow-y-auto flex flex-col gap-lg pr-0.5">
         <!-- Categories Box -->
         <div class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md">
           <h2 data-design-text-token="title-md" class="font-title text-title-md uppercase text-on-surface">KATEGORI</h2>

@@ -10,14 +10,20 @@ require __DIR__ . '/../partials/head.php';
 ?>
 
   <main class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
-    <!-- Left Half (50% width): Full-height Architectural Photography & Editorial Caption -->
+    <!-- Left Half (50% width): Full-height Auto-Playing Looping Showcase Video & Editorial Caption -->
     <section aria-label="Atmosfer ruang kerja MAKA" class="relative hidden lg:flex min-h-screen items-end overflow-hidden bg-deep-blue">
-      <img
-        src="<?= Helpers::e($loginImg) ?>"
-        onerror="this.onerror=null;this.src='<?= Helpers::e(Helpers::svgPlaceholder('MAKA Lounge')) ?>'"
-        alt="Ruang lounge arsitektural MAKA dengan furnitur kayu oak dan cahaya matahari hangat"
+      <video
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        poster="<?= Helpers::e($loginImg) ?>"
+        aria-label="Video showcase aset lelang internal MAKA"
         class="absolute inset-0 w-full h-full object-cover object-center"
       >
+        <source src="<?= Helpers::e(Helpers::baseUrl('uploads/assets/intro-aset.mp4')) ?>" type="video/mp4">
+      </video>
       <div class="absolute inset-0 bg-gradient-to-t from-deep-blue/85 via-deep-blue/35 to-transparent"></div>
 
       <div class="relative z-10 p-page-x pb-3xl max-w-lg flex flex-col gap-sm">
