@@ -3,10 +3,24 @@ use App\Core\Helpers;
 
 $pageTitle = 'lelang.maka.id — Masuk Admin Panel';
 require __DIR__ . '/../partials/head.php';
+
+$officeBgPath = !empty($settings['hero_image'])
+    ? (string) $settings['hero_image']
+    : 'uploads/cms/hero_maka_studio.jpg';
+$officeBgUrl = Helpers::resolveImageUrl($officeBgPath);
 ?>
 
-  <main class="min-h-screen bg-surface flex items-center justify-center p-2xl">
-    <div class="w-full max-w-md bg-surface-elevated border border-border-subtle rounded-lg p-2xl md:p-3xl shadow-sm flex flex-col gap-xl">
+  <main class="relative min-h-screen flex items-center justify-center p-2xl overflow-hidden bg-[#1E1E1D]">
+    <!-- Office Background Image (50% Blur) -->
+    <img
+      src="<?= Helpers::e($officeBgUrl) ?>"
+      alt="Kantor MAKA"
+      aria-hidden="true"
+      class="absolute inset-0 w-full h-full object-cover scale-105 blur-[12px] opacity-75 pointer-events-none select-none"
+    >
+    <div class="absolute inset-0 bg-[#1E1E1D]/45 pointer-events-none" aria-hidden="true"></div>
+
+    <div class="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-sm border border-white/25 rounded-xl p-2xl md:p-3xl shadow-2xl flex flex-col gap-xl">
 
       <header class="flex flex-col items-center text-center gap-md">
         <div class="w-14 h-14 rounded-full bg-cold-blue text-on-cold-blue flex items-center justify-center shadow-sm">

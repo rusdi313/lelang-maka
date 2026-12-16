@@ -63,8 +63,10 @@ class AuthController
 
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
         $rate = Auth::checkAdminRateLimit($ip);
+        $settings = SettingModel::all();
 
         View::render('auth/admin_login', [
+            'settings' => $settings,
             'error' => Helpers::flash('admin_error'),
             'oldIdentifier' => Helpers::flash('old_admin_id') ?? '',
             'rateBlocked' => $rate['blocked'],
