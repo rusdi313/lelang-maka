@@ -156,7 +156,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
 
         <div class="flex flex-wrap items-center gap-sm">
           <span class="px-md py-xs rounded bg-success-tint text-on-success-tint font-label text-label-sm uppercase">TERVERIFIKASI IT OPS</span>
-          <span class="px-md py-xs rounded bg-cold-blue-tint text-on-cold-blue-tint font-label text-label-sm uppercase tabular-nums">
+          <span class="px-md py-xs rounded bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] font-label text-label-sm uppercase tabular-nums">
             +KELIPATAN <?= Helpers::e(Helpers::formatRupiah($asset['bid_increment'])) ?>
           </span>
         </div>
@@ -167,7 +167,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
             <span id="timer-heading" data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface">
               <?= $isClosed ? 'Waktu Lelang Telah Berakhir' : ($isUpcoming ? 'Lelang Akan Dibuka Pada Jadwal' : 'Sisa Waktu Lelang') ?>
             </span>
-            <span data-design-text-token="label-sm" class="font-label text-label-sm text-gray-caption tabular-nums">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-[#DC2626] tabular-nums">
               Tutup: <?= Helpers::e(Helpers::formatDateWib((string) $asset['end_time'])) ?>
             </span>
           </div>
@@ -209,8 +209,8 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
         <div class="pt-md border-t border-border-subtle flex flex-col gap-xs font-body text-body-md text-gray-caption">
           <div><span class="font-label text-on-surface">KODE ASET:</span> <span class="tabular-nums"><?= Helpers::e($asset['asset_code']) ?></span></div>
           <div><span class="font-label text-on-surface">KATEGORI:</span> <?= Helpers::e($asset['category']) ?></div>
-          <div><span class="font-label text-on-surface">JADWAL BUKA:</span> <span class="tabular-nums"><?= Helpers::e(Helpers::formatDateWib((string) $asset['start_time'])) ?></span></div>
-          <div><span class="font-label text-on-surface">JADWAL TUTUP:</span> <span class="tabular-nums"><?= Helpers::e(Helpers::formatDateWib((string) $asset['end_time'])) ?></span></div>
+          <div><span class="font-label text-on-surface">JADWAL BUKA:</span> <span class="tabular-nums text-[#16A34A] font-medium"><?= Helpers::e(Helpers::formatDateWib((string) $asset['start_time'])) ?></span></div>
+          <div><span class="font-label text-on-surface">JADWAL TUTUP:</span> <span class="tabular-nums text-[#DC2626] font-medium"><?= Helpers::e(Helpers::formatDateWib((string) $asset['end_time'])) ?></span></div>
         </div>
       </div>
 

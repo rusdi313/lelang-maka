@@ -115,7 +115,7 @@ $initialCart = array_map(function (array $item): array {
                   <span class="font-body text-gray-caption tabular-nums">Bid Anda: <strong class="text-on-surface">${esc(item.my_highest_bid_formatted)}</strong></span>
                   <span class="font-label text-cold-blue tabular-nums">Tertinggi: ${esc(item.current_bid_formatted)}</span>
                 </div>
-                <span class="font-body text-label-sm text-gray-caption tabular-nums">Tutup: ${esc(item.end_time_formatted)}</span>
+                <span class="font-body text-label-sm text-[#DC2626] tabular-nums">Tutup: ${esc(item.end_time_formatted)}</span>
               </div>
             </div>
           </a>

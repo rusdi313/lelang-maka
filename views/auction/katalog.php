@@ -392,15 +392,21 @@ $heroSlides = [
                 <span class="font-label text-label-sm text-gray-caption tabular-nums">Open Bid: ${formatRupiah(item.open_bid)}</span>
                 <div class="flex items-center gap-xs flex-wrap">
                   <span class="font-title text-title-lg text-ink tabular-nums">${formatRupiah(item.current_bid)}</span>
-                  <span class="px-sm py-xs rounded-full bg-cold-blue-tint text-on-cold-blue-tint font-label text-label-sm tabular-nums whitespace-nowrap">${escapeHtml(item.increment_label)}</span>
+                  <span class="px-sm py-xs rounded-full bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] font-label text-label-sm tabular-nums whitespace-nowrap">${escapeHtml(item.increment_label)}</span>
                 </div>
                 <span class="font-label text-label-sm text-on-surface">Top: ${escapeHtml(item.top_bidder)}</span>
               </div>
 
               <div class="flex flex-col items-start sm:items-end gap-sm">
-                <div class="flex flex-col gap-0.5 text-gray-caption font-label text-label-sm tabular-nums">
-                  <span>${escapeHtml(item.open_date)}</span>
-                  <span>${escapeHtml(item.close_date)}</span>
+                <div class="flex flex-col gap-0.5 font-label text-label-sm tabular-nums">
+                  <span class="inline-flex items-center gap-xs text-[#16A34A]">
+                    <span class="material-symbols-outlined text-label-md" aria-hidden="true">schedule</span>
+                    <span>${escapeHtml(item.open_date)}</span>
+                  </span>
+                  <span class="inline-flex items-center gap-xs text-[#DC2626]">
+                    <span class="material-symbols-outlined text-label-md" aria-hidden="true">event</span>
+                    <span>${escapeHtml(item.close_date)}</span>
+                  </span>
                 </div>
                 <a
                   href="${escapeHtml(item.url)}"

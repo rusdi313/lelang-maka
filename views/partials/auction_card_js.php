@@ -95,19 +95,19 @@ $serializeAuctionItem = function (array $a): array {
             <span class="font-body text-[11px] sm:text-body-md text-gray-caption tabular-nums">Open: ${formatRupiah(item.open_bid)}</span>
             <div class="flex items-center justify-between gap-xs flex-wrap">
               <span class="font-title text-sm sm:text-title-lg text-ink tabular-nums">${formatRupiah(item.current_bid)}</span>
-              <span class="px-xs sm:px-sm py-0.5 sm:py-xs rounded-full bg-cold-blue-tint text-on-cold-blue-tint font-label text-[10px] sm:text-label-sm tabular-nums whitespace-nowrap">${escapeHtml(item.increment_label)}</span>
+              <span class="px-xs sm:px-sm py-0.5 sm:py-xs rounded-full bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] font-label text-[10px] sm:text-label-sm tabular-nums whitespace-nowrap">${escapeHtml(item.increment_label)}</span>
             </div>
             <div class="px-xs sm:px-md py-xs rounded bg-surface border border-border-subtle flex items-center gap-xs">
               <span class="material-symbols-outlined text-label-md sm:text-title-md text-[#F59E0B] shrink-0" aria-hidden="true">emoji_events</span>
               <span class="font-label text-[10px] sm:text-label-md text-on-surface truncate">${escapeHtml(item.top_bidder)}</span>
             </div>
-            <div class="flex flex-col gap-0.5 sm:gap-xs text-gray-caption pt-xs border-t border-border-subtle">
-              <div class="flex items-center gap-xs min-w-0">
-                <span class="material-symbols-outlined text-label-md sm:text-label-lg shrink-0 text-success" aria-hidden="true">schedule</span>
+            <div class="flex flex-col gap-0.5 sm:gap-xs pt-xs border-t border-border-subtle">
+              <div class="flex items-center gap-xs min-w-0 text-[#16A34A]">
+                <span class="material-symbols-outlined text-label-md sm:text-label-lg shrink-0" aria-hidden="true">schedule</span>
                 <span class="font-label text-[10px] sm:text-label-sm tabular-nums truncate">${escapeHtml(item.open_date)}</span>
               </div>
-              <div class="flex items-center gap-xs min-w-0">
-                <span class="material-symbols-outlined text-label-md sm:text-label-lg shrink-0 text-[#6A5C56]" aria-hidden="true">event</span>
+              <div class="flex items-center gap-xs min-w-0 text-[#DC2626]">
+                <span class="material-symbols-outlined text-label-md sm:text-label-lg shrink-0" aria-hidden="true">event</span>
                 <span class="font-label text-[10px] sm:text-label-sm tabular-nums truncate">${escapeHtml(item.close_date)}</span>
               </div>
             </div>

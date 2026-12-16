@@ -92,13 +92,13 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
                   </div>
                 </div>
 
-                <div class="flex flex-col gap-xs text-gray-caption pt-xs border-t border-border-subtle">
-                  <div class="flex items-center gap-xs">
-                    <span class="material-symbols-outlined text-label-lg text-success" aria-hidden="true">schedule</span>
+                <div class="flex flex-col gap-xs pt-xs border-t border-border-subtle">
+                  <div class="flex items-center gap-xs text-[#16A34A]">
+                    <span class="material-symbols-outlined text-label-lg" aria-hidden="true">schedule</span>
                     <span class="font-label text-label-sm tabular-nums">Buka: <?= Helpers::e(Helpers::formatDateWib((string) $item['start_time'])) ?></span>
                   </div>
-                  <div class="flex items-center gap-xs">
-                    <span class="material-symbols-outlined text-label-lg text-cold-blue" aria-hidden="true">event</span>
+                  <div class="flex items-center gap-xs text-[#DC2626]">
+                    <span class="material-symbols-outlined text-label-lg" aria-hidden="true">event</span>
                     <span class="font-label text-label-sm tabular-nums">Tutup: <?= Helpers::e(Helpers::formatDateWib((string) $item['end_time'])) ?></span>
                   </div>
                 </div>

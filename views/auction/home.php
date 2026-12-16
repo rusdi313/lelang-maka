@@ -54,59 +54,59 @@ require __DIR__ . '/../partials/user_navbar.php';
 require __DIR__ . '/../partials/bid_cart_drawer.php';
 ?>
 
-  <main class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x py-2xl flex flex-col gap-2xl">
+  <main class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x pt-lg pb-2xl flex flex-col gap-xl">
 
-    <!-- Section 1: Bento Hero Row (Category Sidebar Card + Hero Banner) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+    <!-- Section 1: Bento Hero Row (Category Sidebar Card + Hero Banner, scaled cleanly to fill 1 laptop screen with Section 2) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch lg:min-h-[clamp(440px,calc(100vh-375px),680px)]">
       <!-- Left Category Card (3 cols) -->
-      <aside class="lg:col-span-3 bg-surface-elevated border border-border-subtle rounded-lg p-lg flex flex-col justify-between gap-md">
-        <div class="flex flex-col gap-sm">
+      <aside class="lg:col-span-3 bg-surface-elevated border border-border-subtle rounded-lg p-xl flex flex-col justify-between gap-lg">
+        <div class="flex flex-col gap-md flex-1 justify-between">
           <div class="flex items-center justify-between pb-sm border-b border-border-subtle">
             <h2 class="font-title text-title-md text-on-surface uppercase">Kategori Aset</h2>
             <span class="font-label text-label-sm text-cold-blue"><?= $totalCount ?> Aset</span>
           </div>
 
-          <div class="flex flex-col divide-y divide-border-subtle">
-            <button type="button" data-cat-filter="Semua" class="cat-quick-btn py-md flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
+          <div class="flex flex-col divide-y divide-border-subtle flex-1 justify-evenly">
+            <button type="button" data-cat-filter="Semua" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
               <span class="flex items-center gap-sm">
-                <span class="w-7 h-7 rounded-md bg-[#F3EFEC] text-[#6A5C56] flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">apps</span>
+                <span class="w-8 h-8 rounded-md bg-[#F3EFEC] text-[#6A5C56] flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">apps</span>
                 </span>
                 <span class="font-body text-body-md text-on-surface">Semua Aset Lelang</span>
               </span>
               <span class="px-sm py-xs rounded-full bg-[#F5F3F1] text-gray-caption font-label text-label-sm tabular-nums"><?= $totalCount ?></span>
             </button>
-            <button type="button" data-cat-filter="Elektronik" class="cat-quick-btn py-md flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
+            <button type="button" data-cat-filter="Elektronik" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
               <span class="flex items-center gap-sm">
-                <span class="w-7 h-7 rounded-md bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">laptop_mac</span>
+                <span class="w-8 h-8 rounded-md bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">laptop_mac</span>
                 </span>
                 <span class="font-body text-body-md text-on-surface">Elektronik &amp; Laptop</span>
               </span>
               <span class="px-sm py-xs rounded-full bg-[#F5F3F1] text-gray-caption font-label text-label-sm tabular-nums"><?= $categoryCounts['Elektronik'] ?></span>
             </button>
-            <button type="button" data-cat-filter="Furnitur" class="cat-quick-btn py-md flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
+            <button type="button" data-cat-filter="Furnitur" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
               <span class="flex items-center gap-sm">
-                <span class="w-7 h-7 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">chair</span>
+                <span class="w-8 h-8 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">chair</span>
                 </span>
                 <span class="font-body text-body-md text-on-surface">Furnitur Kantor</span>
               </span>
               <span class="px-sm py-xs rounded-full bg-[#F5F3F1] text-gray-caption font-label text-label-sm tabular-nums"><?= $categoryCounts['Furnitur'] ?></span>
             </button>
-            <button type="button" data-cat-filter="Perangkat Kerja" class="cat-quick-btn py-md flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
+            <button type="button" data-cat-filter="Perangkat Kerja" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
               <span class="flex items-center gap-sm">
-                <span class="w-7 h-7 rounded-md bg-[#F3EFEC] text-[#6A5C56] flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">desktop_windows</span>
+                <span class="w-8 h-8 rounded-md bg-[#F3EFEC] text-[#6A5C56] flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">desktop_windows</span>
                 </span>
                 <span class="font-body text-body-md text-on-surface">Perangkat Kerja</span>
               </span>
               <span class="px-sm py-xs rounded-full bg-[#F5F3F1] text-gray-caption font-label text-label-sm tabular-nums"><?= $categoryCounts['Perangkat Kerja'] ?></span>
             </button>
-            <button type="button" data-cat-filter="Aksesoris" class="cat-quick-btn py-md flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
+            <button type="button" data-cat-filter="Aksesoris" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
               <span class="flex items-center gap-sm">
-                <span class="w-7 h-7 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">keyboard</span>
+                <span class="w-8 h-8 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">keyboard</span>
                 </span>
                 <span class="font-body text-body-md text-on-surface">Aksesoris Studio</span>
               </span>
@@ -115,13 +115,13 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
           </div>
         </div>
 
-        <a href="<?= Helpers::e(Helpers::baseUrl('/katalog')) ?>" class="w-full inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-surface border border-border-subtle font-label text-label-md text-on-surface hover:border-ink transition-colors">
+        <a href="<?= Helpers::e(Helpers::baseUrl('/katalog')) ?>" class="w-full inline-flex items-center justify-center gap-xs px-md py-md rounded bg-surface border border-border-subtle font-label text-label-md text-on-surface hover:border-ink transition-colors">
           <span>Jelajahi Semua Katalog →</span>
         </a>
       </aside>
 
       <!-- Right Hero Banner (9 cols) -->
-      <div class="lg:col-span-9 relative rounded-lg overflow-hidden bg-deep-blue min-h-[380px] flex items-center">
+      <div class="lg:col-span-9 relative rounded-lg overflow-hidden bg-deep-blue min-h-[380px] lg:h-full flex items-center">
         <img
           src="<?= Helpers::e($heroImg) ?>"
           onerror="this.onerror=null;this.src='<?= Helpers::e(Helpers::svgPlaceholder('MAKA Studio')) ?>'"
@@ -138,7 +138,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
                 Helpers::e($rawHeroTitle)
             );
           ?>
-          <h1 class="font-display text-[28px] leading-[34px] lg:text-[38px] lg:leading-[44px] tracking-tight uppercase text-white">
+          <h1 class="font-display text-[28px] leading-[34px] lg:text-[42px] lg:leading-[48px] tracking-tight uppercase text-white">
             <?= $formattedHeroTitle ?>
           </h1>
           <p class="font-body text-body-lg text-slate-200 max-w-2xl">
@@ -285,10 +285,18 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
                 </div>
                 <div class="flex items-center justify-between pt-xs gap-sm flex-wrap">
                   <span class="font-label text-label-sm text-on-surface">Pemimpin: <?= Helpers::e($featuredDeal['top_bidder']) ?></span>
-                  <span class="font-label text-label-sm text-cold-blue tabular-nums"><?= Helpers::e($featuredDeal['increment_label']) ?></span>
+                  <span class="px-sm py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] font-label text-label-sm tabular-nums"><?= Helpers::e($featuredDeal['increment_label']) ?></span>
                 </div>
-                <div class="font-label text-label-sm text-gray-caption tabular-nums pt-xs border-t border-border-subtle">
-                  <?= Helpers::e($featuredDeal['open_date']) ?> • <?= Helpers::e($featuredDeal['close_date']) ?>
+                <div class="flex flex-wrap items-center gap-sm font-label text-label-sm tabular-nums pt-xs border-t border-border-subtle">
+                  <span class="inline-flex items-center gap-xs text-[#16A34A]">
+                    <span class="material-symbols-outlined text-label-md" aria-hidden="true">schedule</span>
+                    <span><?= Helpers::e($featuredDeal['open_date']) ?></span>
+                  </span>
+                  <span class="text-border-strong">•</span>
+                  <span class="inline-flex items-center gap-xs text-[#DC2626]">
+                    <span class="material-symbols-outlined text-label-md" aria-hidden="true">event</span>
+                    <span><?= Helpers::e($featuredDeal['close_date']) ?></span>
+                  </span>
                 </div>
               </div>
 
@@ -389,6 +397,13 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
         <span class="material-symbols-outlined text-display-lg text-cold-blue" aria-hidden="true">inventory_2</span>
         <h3 class="font-title text-title-lg text-on-surface">Tidak ada aset yang cocok</h3>
         <button id="reset-btn" type="button" class="px-lg py-sm rounded bg-ink text-on-ink font-label text-label-md">Reset Filter</button>
+      </div>
+
+      <div class="pt-sm flex justify-center">
+        <a href="<?= Helpers::e(Helpers::baseUrl('/katalog')) ?>" class="inline-flex items-center justify-center gap-sm px-2xl py-md rounded-full bg-[#111827] text-white hover:bg-[#6A5C56] font-label text-label-lg transition-colors shadow-sm">
+          <span>Lihat Selengkapnya</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </a>
       </div>
     </section>
 
@@ -514,18 +529,19 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
         filtered.sort((a, b) => (b.unique_bidders - a.unique_bidders) || (b.total_bids - a.total_bids));
       }
 
+      const visibleItems = filtered.slice(0, 8);
       const grid = document.getElementById("catalog-grid");
       const empty = document.getElementById("catalog-empty");
-      document.getElementById("catalog-count").textContent = `Menampilkan ${filtered.length} dari ${AUCTION_ITEMS.length} aset`;
+      document.getElementById("catalog-count").textContent = `Menampilkan ${visibleItems.length} dari ${filtered.length} aset`;
 
-      if (filtered.length === 0) {
+      if (visibleItems.length === 0) {
         grid.innerHTML = "";
         empty.classList.remove("hidden");
         empty.classList.add("flex");
       } else {
         empty.classList.add("hidden");
         empty.classList.remove("flex");
-        grid.innerHTML = filtered.map(createAuctionCardHTML).join("");
+        grid.innerHTML = visibleItems.map(createAuctionCardHTML).join("");
       }
     }
 
