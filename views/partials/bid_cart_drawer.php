@@ -10,6 +10,7 @@ $initialCart = array_map(function (array $item): array {
     $item['current_bid_formatted'] = Helpers::formatRupiah($item['current_bid']);
     $item['end_time_formatted'] = Helpers::formatDateWib((string) $item['end_time']);
     $item['url'] = Helpers::baseUrl('/lelang/' . $item['id']);
+    $item['payment_url'] = Helpers::baseUrl('/pembayaran/' . $item['id']);
     return $item;
 }, $myBids ?? []);
 ?>
@@ -116,9 +117,11 @@ $initialCart = array_map(function (array $item): array {
                   <span class="font-label text-cold-blue tabular-nums">Tertinggi: ${esc(item.current_bid_formatted)}</span>
                 </div>
                 <span class="font-body text-label-sm text-[#DC2626] tabular-nums">Tutup: ${esc(item.end_time_formatted)}</span>
+                ${item.phase === "closed" && item.is_winning ? `<span class="mt-xs inline-flex items-center gap-xs font-label text-label-sm text-[#16A34A]">Menang! Upload / Cek Bukti Bayar di halaman pembayaran →</span>` : ""}
               </div>
             </div>
           </a>
+          ${item.phase === "closed" && item.is_winning ? `<a href="${esc(item.payment_url || ('/pembayaran/' + item.id))}" class="-mt-sm block w-full py-xs px-md rounded-b-lg bg-[#16A34A] text-white text-center font-label text-label-sm hover:bg-[#15803D] transition-colors">${item.payment_status === 'pending_verification' ? 'Bukti Bayar Diterima — Cek Status →' : (item.payment_status === 'verified' ? 'Lunas Terverifikasi ✓' : 'Upload Bukti Pembayaran →')}</a>` : ""}
         `;
       }).join("");
     }

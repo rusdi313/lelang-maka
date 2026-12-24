@@ -31,9 +31,55 @@ class Auth
         return isset($_SESSION['user']['id']);
     }
 
+    public static function normalizedRole(?string $role = null): string
+    {
+        $raw = $role ?? (string) ($_SESSION['user']['role'] ?? 'user');
+        return match ($raw) {
+            'admin', 'super_admin' => 'super_admin',
+            'admin_aset' => 'admin_aset',
+            'admin_finance' => 'admin_finance',
+            default => 'user',
+        };
+    }
+
     public static function isAdmin(): bool
     {
-        return ($_SESSION['user']['role'] ?? '') === 'admin';
+        return in_array(self::normalizedRole(), ['super_admin', 'admin_aset', 'admin_finance'], true);
+    }
+
+    public static function isSuperAdmin(): bool
+    {
+        return self::normalizedRole() === 'super_admin';
+    }
+
+    public static function isAssetAdmin(): bool
+    {
+        return in_array(self::normalizedRole(), ['super_admin', 'admin_aset'], true);
+    }
+
+    public static function isFinanceAdmin(): bool
+    {
+        return in_array(self::normalizedRole(), ['super_admin', 'admin_finance'], true);
+    }
+
+    public static function allowedAdminTabs(?string $role = null): array
+    {
+        return match (self::normalizedRole($role)) {
+            'super_admin' => ['ringkasan', 'aset', 'monitoring', 'finance', 'finance_live', 'cms', 'karyawan', 'email_logs'],
+            'admin_aset' => ['ringkasan', 'aset', 'monitoring', 'cms', 'karyawan', 'email_logs'],
+            'admin_finance' => ['finance', 'finance_live', 'email_logs'],
+            default => [],
+        };
+    }
+
+    public static function defaultAdminTab(?string $role = null): string
+    {
+        return match (self::normalizedRole($role)) {
+            'admin_finance' => 'finance',
+            'admin_aset' => 'aset',
+            'super_admin' => 'ringkasan',
+            default => 'ringkasan',
+        };
     }
 
     public static function loginUser(array $userRow): void
@@ -46,7 +92,7 @@ class Auth
             'department' => (string) $userRow['department'],
             'email' => (string) ($userRow['email'] ?? ''),
             'phone' => (string) ($userRow['phone'] ?? ''),
-            'role' => (string) $userRow['role'],
+            'role' => self::normalizedRole((string) $userRow['role']),
         ];
     }
 
@@ -88,6 +134,20 @@ class Auth
             Helpers::redirect('/admin/login');
         }
         return $_SESSION['user'];
+    }
+
+    public static function requireRole(array $roles, bool $json = false): array
+    {
+        $user = self::requireAdmin($json);
+        $currentRole = self::normalizedRole((string) ($user['role'] ?? 'user'));
+        if (!in_array($currentRole, $roles, true)) {
+            if ($json) {
+                Helpers::jsonResponse(['success' => false, 'message' => 'Akses ditolak untuk role Anda.'], 403);
+            }
+            Helpers::flash('admin_error', 'Anda tidak memiliki hak akses ke modul tersebut.');
+            Helpers::redirect('/admin?tab=' . self::defaultAdminTab($currentRole));
+        }
+        return $user;
     }
 
     public static function checkAdminRateLimit(string $ip): array

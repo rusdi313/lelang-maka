@@ -5,9 +5,13 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Helpers;
+use App\Core\Mailer;
+use App\Core\Uploader;
 use App\Core\View;
 use App\Models\AssetModel;
 use App\Models\BiddingModel;
+use App\Models\NotificationModel;
+use App\Models\PaymentModel;
 use App\Models\SettingModel;
 
 class AuctionController
@@ -19,6 +23,7 @@ class AuctionController
         $topAuctions = ($settings['show_top_lelang'] ?? '1') === '1'
             ? AssetModel::topAuctions(4)
             : [];
+        $hotDeals = AssetModel::hotDeals(3);
         $allAssets = AssetModel::catalog([
             'sort' => 'ending-soon',
         ]);
@@ -29,6 +34,7 @@ class AuctionController
             'user' => $user,
             'settings' => $settings,
             'topAuctions' => $topAuctions,
+            'hotDeals' => $hotDeals,
             'assets' => $allAssets,
             'myBids' => $myBids,
             'metrics' => $metrics,
@@ -232,14 +238,166 @@ class AuctionController
         ]);
     }
 
+    public function acceptRulesApi(): void
+    {
+        Auth::requireAuth(true);
+        $rawInput = file_get_contents('php://input');
+        $payload = json_decode($rawInput ?: '', true);
+        if (!is_array($payload)) {
+            $payload = $_POST;
+        }
+        $csrf = $payload['_csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null);
+        if (!Helpers::verifyCsrf(is_string($csrf) ? $csrf : null)) {
+            Helpers::jsonResponse(['success' => false, 'message' => 'Token keamanan tidak valid.'], 403);
+        }
+
+        $_SESSION['show_rules_popup'] = false;
+        $_SESSION['rules_accepted'] = true;
+        Helpers::jsonResponse(['success' => true]);
+    }
+
+    public function notificationsApi(): void
+    {
+        $user = Auth::requireAuth(true);
+        $uid = (int) $user['id'];
+        $sinceId = isset($_GET['since_id']) ? (int) $_GET['since_id'] : null;
+
+        $items = NotificationModel::forUser($uid, 20, null);
+        $newItems = ($sinceId !== null && $sinceId > 0)
+            ? array_values(array_filter($items, fn($n) => (int) $n['id'] > $sinceId && (int) $n['is_read'] === 0))
+            : [];
+
+        $format = static function (array $n): array {
+            return [
+                'id' => (int) $n['id'],
+                'asset_id' => $n['asset_id'] ? (int) $n['asset_id'] : null,
+                'type' => $n['type'],
+                'title' => $n['title'],
+                'message' => $n['message'],
+                'action_url' => $n['action_url'] ? Helpers::baseUrl($n['action_url']) : null,
+                'is_read' => ((int) $n['is_read'] === 1),
+                'created_at_formatted' => Helpers::formatDateWib((string) $n['created_at']),
+            ];
+        };
+
+        Helpers::jsonResponse([
+            'success' => true,
+            'unread_count' => NotificationModel::unreadCount($uid),
+            'items' => array_map($format, $items),
+            'new_unread' => array_map($format, $newItems),
+        ]);
+    }
+
+    public function markNotificationsReadApi(): void
+    {
+        $user = Auth::requireAuth(true);
+        $rawInput = file_get_contents('php://input');
+        $payload = json_decode($rawInput ?: '', true);
+        if (!is_array($payload)) {
+            $payload = $_POST;
+        }
+        $csrf = $payload['_csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null);
+        if (!Helpers::verifyCsrf(is_string($csrf) ? $csrf : null)) {
+            Helpers::jsonResponse(['success' => false, 'message' => 'Token keamanan tidak valid.'], 403);
+        }
+
+        $uid = (int) $user['id'];
+        $id = isset($payload['id']) ? (int) $payload['id'] : 0;
+        if ($id > 0) {
+            NotificationModel::markRead($id, $uid);
+        } else {
+            NotificationModel::markAllRead($uid);
+        }
+
+        Helpers::jsonResponse([
+            'success' => true,
+            'unread_count' => NotificationModel::unreadCount($uid),
+        ]);
+    }
+
+    public function paymentPage(string $idOrCode): void
+    {
+        $user = Auth::requireAuth();
+        $asset = AssetModel::findByIdOrCode($idOrCode);
+
+        if (!$asset || $asset['status'] === 'draft') {
+            http_response_code(404);
+            View::render('errors/404', ['user' => $user]);
+            return;
+        }
+
+        $isWinner = ((int) ($asset['top_bidder_id'] ?? 0) === (int) $user['id']) && $asset['phase'] === 'closed';
+        $isAdminViewer = Auth::isAdmin();
+        if (!$isWinner && !$isAdminViewer) {
+            Helpers::flash('payment_error', 'Halaman pembayaran hanya dapat diakses oleh pemenang setelah lelang berakhir.');
+            Helpers::redirect('/lelang/' . $asset['id']);
+        }
+
+        $payment = PaymentModel::findByAsset((int) $asset['id']);
+        $myBids = BiddingModel::userBiddedAssets((int) $user['id']);
+
+        View::render('auction/payment', [
+            'user' => $user,
+            'asset' => $asset,
+            'payment' => $payment,
+            'myBids' => $myBids,
+            'success' => Helpers::flash('payment_success'),
+            'error' => Helpers::flash('payment_error'),
+        ]);
+    }
+
+    public function uploadPaymentProof(string $idOrCode): void
+    {
+        $user = Auth::requireAuth();
+        $asset = AssetModel::findByIdOrCode($idOrCode);
+        if (!$asset) {
+            Helpers::redirect('/');
+        }
+
+        if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
+            Helpers::flash('payment_error', 'Token keamanan tidak valid. Silakan coba lagi.');
+            Helpers::redirect('/pembayaran/' . $asset['id']);
+        }
+
+        $isWinner = ((int) ($asset['top_bidder_id'] ?? 0) === (int) $user['id']) && $asset['phase'] === 'closed';
+        if (!$isWinner) {
+            Helpers::flash('payment_error', 'Hanya pemenang lelang yang dapat mengunggah bukti pembayaran.');
+            Helpers::redirect('/lelang/' . $asset['id']);
+        }
+
+        if (empty($_FILES['proof_image']['name'])) {
+            Helpers::flash('payment_error', 'Pilih file bukti pembayaran terlebih dahulu (JPG/PNG/WebP maks. 3MB).');
+            Helpers::redirect('/pembayaran/' . $asset['id']);
+        }
+
+        $savedPath = Uploader::saveImage($_FILES['proof_image'], 'payments');
+        if ($savedPath === null) {
+            Helpers::flash('payment_error', 'Format file tidak valid atau ukuran melebihi 3MB (gunakan JPG, PNG, atau WebP).');
+            Helpers::redirect('/pembayaran/' . $asset['id']);
+        }
+
+        $amount = (float) $asset['current_bid'];
+        $companyId = !empty($asset['company_id']) ? (int) $asset['company_id'] : null;
+        $notes = trim((string) ($_POST['notes'] ?? ''));
+
+        PaymentModel::upsertProof((int) $asset['id'], (int) $user['id'], $companyId, $amount, $savedPath, $notes);
+        Mailer::sendPaymentUploadedAlertToFinance($asset, $user, $amount);
+
+        Helpers::flash('payment_success', 'Bukti bayar telah diterima, mohon menunggu selanjutnya akan dihubungi tim GA');
+        Helpers::redirect('/pembayaran/' . $asset['id']);
+    }
+
     private function formatAssetForApi(array $asset): array
     {
         return [
             'id' => (int) $asset['id'],
             'asset_code' => $asset['asset_code'],
+            'company_id' => !empty($asset['company_id']) ? (int) $asset['company_id'] : null,
+            'company_name' => $asset['company_name'] ?? 'PT Makna Angan Karya Andanu',
             'title' => $asset['title'],
             'category' => $asset['category'],
-            'description' => $asset['description'],
+            'description' => Helpers::plainTextExcerpt((string) $asset['description']),
+            'specifications' => Helpers::sanitizeRichHtml((string) ($asset['specifications'] ?? '')),
             'images' => array_map([Helpers::class, 'resolveImageUrl'], $asset['images_list'] ?? []),
             'open_bid' => (float) $asset['open_bid'],
             'bid_increment' => (float) $asset['bid_increment'],

@@ -94,7 +94,7 @@ foreach (($categories ?? []) as $catName) {
 $heroSlides = [
     [
         'title' => 'Perangkat Kerja & Elektronik Studio',
-        'desc'  => 'Unit eks studio terverifikasi tim IT Operations dengan kondisi prima dan garansi serah terima internal.',
+        'desc'  => 'Unit eks studio terverifikasi tim GA dengan kondisi prima dan garansi serah terima internal.',
         'image' => Helpers::baseUrl('uploads/assets/item_sony_wh1000xm5.jpg'),
         'alt'   => 'Perangkat audio dan kerja studio MAKA',
         'cat'   => 'Semua',

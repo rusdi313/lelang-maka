@@ -46,6 +46,7 @@ $env = static function (string $key, ?string $default = null) use ($dotenv): ?st
 
 return [
     'app_name' => 'lelang.maka.id',
+    'app_url' => rtrim((string) ($env('APP_URL', '') ?? ''), '/'),
     'timezone' => 'Asia/Jakarta',
     'db' => [
         'host' => $env('DB_HOST', '127.0.0.1') ?: '127.0.0.1',
@@ -55,9 +56,20 @@ return [
         'pass' => $env('DB_PASS', '') ?? '',
         'charset' => 'utf8mb4',
     ],
+    'mail' => [
+        'host' => $env('MAIL_HOST', '') ?? '',
+        'port' => (int) ($env('MAIL_PORT', '587') ?: 587),
+        'encryption' => strtolower((string) ($env('MAIL_ENCRYPTION', 'tls') ?: 'tls')),
+        'username' => $env('MAIL_USERNAME', '') ?? '',
+        'password' => $env('MAIL_PASSWORD', '') ?? '',
+        'from_address' => $env('MAIL_FROM_ADDRESS', 'noreply@lelang.maka.id') ?: 'noreply@lelang.maka.id',
+        'from_name' => $env('MAIL_FROM_NAME', 'LELANG MAKA') ?: 'LELANG MAKA',
+        'ga_notify_email' => $env('MAIL_GA_NOTIFY', 'support@maka.id') ?: 'support@maka.id',
+        'finance_notify_email' => $env('MAIL_FINANCE_NOTIFY', 'rauliaromadhon@gmail.com') ?: 'rauliaromadhon@gmail.com',
+    ],
     'upload' => [
-        'max_size' => 5 * 1024 * 1024, // 5 MB per image
-        'max_asset_images' => 5,
+        'max_size' => 3 * 1024 * 1024, // 3 MB per image
+        'max_asset_images' => 10,
         'allowed_mime' => [
             'image/jpeg' => 'jpg',
             'image/png'  => 'png',

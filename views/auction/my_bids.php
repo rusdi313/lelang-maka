@@ -104,7 +104,22 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
                 </div>
               </div>
 
-              <footer class="px-lg pb-lg">
+              <footer class="px-lg pb-lg flex flex-col gap-xs">
+                <?php if ($item['phase'] === 'closed' && $item['is_winning']): ?>
+                  <?php if (($item['payment_status'] ?? '') === 'verified'): ?>
+                    <a href="<?= Helpers::e(Helpers::baseUrl('/pembayaran/' . $item['id'])) ?>" class="w-full inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-success-tint text-on-success-tint font-label text-label-md">
+                      Pembayaran Terverifikasi Lunas ✓
+                    </a>
+                  <?php elseif (($item['payment_status'] ?? '') === 'pending_verification'): ?>
+                    <a href="<?= Helpers::e(Helpers::baseUrl('/pembayaran/' . $item['id'])) ?>" class="w-full inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-amber-50 border border-amber-200 text-amber-800 font-label text-label-md">
+                      Bukti Bayar Diterima (Menunggu Tim GA) →
+                    </a>
+                  <?php else: ?>
+                    <a href="<?= Helpers::e(Helpers::baseUrl('/pembayaran/' . $item['id'])) ?>" class="w-full inline-flex items-center justify-center gap-xs px-md py-md rounded bg-[#16A34A] text-white hover:bg-[#15803D] font-label text-label-md transition-colors">
+                      Upload Bukti Pembayaran →
+                    </a>
+                  <?php endif; ?>
+                <?php endif; ?>
                 <a href="<?= Helpers::e(Helpers::baseUrl('/lelang/' . $item['id'])) ?>" class="w-full inline-flex items-center justify-center gap-xs px-md py-md rounded bg-ink text-on-ink hover:bg-cold-blue hover:text-on-cold-blue font-label text-label-md transition-colors">
                   <span><?= $item['phase'] === 'ongoing' ? 'Pantau & Naikkan Bid →' : 'Lihat Detail Lelang →' ?></span>
                 </a>

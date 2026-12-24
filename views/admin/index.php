@@ -9,22 +9,29 @@ $heroPreview = !empty($settings['hero_image'])
     ? Helpers::resolveImageUrl($settings['hero_image'])
     : Helpers::svgPlaceholder('Hero Banner');
 
-$navItems = [
+$allNavItems = [
     ['id' => 'ringkasan', 'icon' => 'dashboard', 'label' => 'Ringkasan Lelang'],
     ['id' => 'aset', 'icon' => 'inventory_2', 'label' => 'Kelola Aset Lelang'],
     ['id' => 'monitoring', 'icon' => 'monitoring', 'label' => 'Monitoring Live Bid'],
+    ['id' => 'finance', 'icon' => 'account_balance', 'label' => 'Finance & Rekening'],
+    ['id' => 'finance_live', 'icon' => 'gavel', 'label' => 'Barang Dilelang & Penawar'],
     ['id' => 'cms', 'icon' => 'palette', 'label' => 'Kustomisasi Tampilan (CMS)'],
     ['id' => 'karyawan', 'icon' => 'group', 'label' => 'Database Karyawan (NIP)'],
+    ['id' => 'email_logs', 'icon' => 'mail', 'label' => 'Log Email & Notif'],
 ];
+$navItems = array_values(array_filter($allNavItems, fn($item) => in_array($item['id'], $allowedTabs ?? [], true)));
 
 $headerTitles = [
     'ringkasan' => ['PANEL MONITORING', 'Ringkasan Operasional Lelang'],
-    'aset' => ['MANAJEMEN INVENTARIS', 'Kelola Aset & Jadwal Lelang'],
+    'aset' => ['MANAJEMEN INVENTARIS', 'Kelola Aset, Company & Jadwal Lelang'],
     'monitoring' => ['AUDIT PENAWARAN REAL-TIME', 'Monitoring Live Bid & Pembatalan'],
+    'finance' => ['PORTAL ADMIN FINANCE', 'Rekening Company & Final Pemenang'],
+    'finance_live' => ['PANTAUAN LELANG FINANCE', 'Barang Sedang Dilelang & Daftar Penawar Aktif'],
     'cms' => ['PANEL PENGELOLAAN NO-CODE', 'Kustomisasi Tampilan & Aturan Global'],
-    'karyawan' => ['SINKRONISASI DATA PEGAWAI', 'Database Karyawan (NIP) & Import CSV'],
+    'karyawan' => ['SINKRONISASI DATA PEGAWAI', 'Database Karyawan (NIP) & Role Akses'],
+    'email_logs' => ['AUDIT KOMUNIKASI OTOMATIS', 'Riwayat Email Pemenang, Peserta & Notif GA'],
 ];
-[$eyebrowTitle, $mainTitle] = $headerTitles[$tab];
+[$eyebrowTitle, $mainTitle] = $headerTitles[$tab] ?? $headerTitles['ringkasan'];
 ?>
 
   <div class="min-h-screen flex flex-col lg:flex-row bg-white">
@@ -88,7 +95,7 @@ $headerTitles = [
             </span>
             <div class="min-w-0">
               <p class="font-label text-label-md text-white truncate"><?= Helpers::e($admin['full_name']) ?></p>
-              <p class="font-label text-label-sm text-[#D6C3B3] truncate"><?= Helpers::e($admin['department']) ?></p>
+              <p class="font-label text-label-sm text-amber-200 truncate"><?= Helpers::e(Helpers::roleLabel((string) $adminRole)) ?></p>
             </div>
           </div>
           <form method="POST" action="<?= Helpers::e(Helpers::baseUrl('/logout')) ?>">
@@ -152,6 +159,35 @@ $headerTitles = [
           </div>
         <?php endif; ?>
 
+        <?php
+          $unreadAdminNotifs = array_values(array_filter($adminNotifications ?? [], fn($n) => (int) $n['is_read'] === 0));
+        ?>
+        <?php if (!empty($unreadAdminNotifs)): ?>
+          <div class="p-lg rounded-xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+            <div class="flex items-start gap-sm">
+              <span class="material-symbols-outlined text-title-lg text-[#A8673A] shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>
+              <div class="flex flex-col gap-xs">
+                <span class="font-title text-label-lg text-[#3B2314]">Notifikasi Tim GA &amp; Finance (<?= count($unreadAdminNotifs) ?> Baru)</span>
+                <?php foreach (array_slice($unreadAdminNotifs, 0, 3) as $an): ?>
+                  <p class="font-body text-body-md text-[#544843]">
+                    <strong><?= Helpers::e($an['title']) ?>:</strong> <?= Helpers::e($an['message']) ?>
+                  </p>
+                <?php endforeach; ?>
+              </div>
+            </div>
+            <div class="flex items-center gap-xs shrink-0">
+              <?php if (in_array('finance', $allowedTabs ?? [], true) && $tab !== 'finance'): ?>
+                <a href="<?= Helpers::e(Helpers::baseUrl('/admin?tab=finance')) ?>" class="px-md py-xs rounded bg-[#3B2314] text-white font-label text-label-sm">Buka Finance →</a>
+              <?php endif; ?>
+              <form method="POST" action="<?= Helpers::e(Helpers::baseUrl('/admin/notifications/read')) ?>">
+                <input type="hidden" name="_csrf" value="<?= Helpers::e(Helpers::csrfToken()) ?>">
+                <input type="hidden" name="return_tab" value="<?= Helpers::e($tab) ?>">
+                <button type="submit" class="px-md py-xs rounded border border-amber-400 bg-white font-label text-label-sm text-[#3B2314] hover:bg-amber-100">Tandai Dibaca</button>
+              </form>
+            </div>
+          </div>
+        <?php endif; ?>
+
         <?php if ($tab === 'ringkasan'): ?>
           <!-- KPI Summary Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-lg">
@@ -196,10 +232,18 @@ $headerTitles = [
                         <a href="<?= Helpers::e(Helpers::baseUrl('/lelang/' . $a['id'])) ?>" class="font-label text-label-md text-on-surface hover:text-terracotta-hover">
                           <?= Helpers::e($a['title']) ?>
                         </a>
-                        <p class="font-label text-label-sm text-on-surface-variant tabular-nums"><?= Helpers::e($a['asset_code']) ?> • <?= Helpers::e($a['category']) ?></p>
+                        <p class="font-label text-label-sm text-on-surface-variant tabular-nums"><?= Helpers::e($a['asset_code']) ?> • <?= Helpers::e($a['category']) ?> • <?= Helpers::e($a['company_name'] ?: '-') ?></p>
                       </td>
-                      <td class="px-md py-md font-label text-label-md text-on-surface">
-                        <?= match ($a['phase']) { 'ongoing' => 'Berlangsung', 'upcoming' => 'Akan Datang', 'draft' => 'Draft', default => 'Selesai' } ?>
+                      <td class="px-md py-md font-label text-label-md">
+                        <?php if ($a['phase'] === 'ongoing'): ?>
+                          <span class="text-[#16A34A]">Berlangsung</span>
+                        <?php elseif ($a['phase'] === 'upcoming'): ?>
+                          <span class="text-[#6A5C56]">Akan Datang</span>
+                        <?php elseif ($a['phase'] === 'draft'): ?>
+                          <span class="text-on-surface-variant">Draft</span>
+                        <?php else: ?>
+                          <span class="text-[#DC2626]">Closed</span>
+                        <?php endif; ?>
                       </td>
                       <td class="px-md py-md font-label text-label-md text-terracotta-hover tabular-nums">
                         <?= Helpers::e(Helpers::formatRupiah($a['current_bid'])) ?>
@@ -246,7 +290,7 @@ $headerTitles = [
                 <label class="mt-xs border-2 border-dashed border-border-strong rounded p-lg bg-surface-elevated hover:border-terracotta transition-colors duration-state-change cursor-pointer flex flex-col items-center text-center gap-xs">
                   <span class="material-symbols-outlined text-headline-md text-terracotta" aria-hidden="true">cloud_upload</span>
                   <span class="font-label text-label-md text-on-surface">Klik untuk unggah gambar Hero baru</span>
-                  <span class="font-label text-label-sm text-on-surface-variant">JPG, PNG, atau WebP (maks. 5MB)</span>
+                  <span class="font-label text-label-sm text-on-surface-variant">JPG, PNG, atau WebP (maks. 3MB)</span>
                   <input id="hero-file-input" type="file" name="hero_image" accept="image/jpeg,image/png,image/webp" class="sr-only">
                 </label>
               </div>
@@ -282,7 +326,7 @@ $headerTitles = [
               <div class="pt-md border-t border-border-warm flex flex-col gap-xs">
                 <label class="flex flex-col gap-xs">
                   <span class="font-label text-label-md text-on-surface">Default Kelipatan Bid (Rp)</span>
-                  <input name="default_increment" type="number" min="1000" step="1000" value="<?= (int) $settings['default_increment'] ?>" required class="w-full px-md py-sm rounded bg-surface-elevated border border-border-warm font-title text-title-md text-on-surface tabular-nums focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                  <input name="default_increment" type="text" inputmode="numeric" value="<?= Helpers::e(number_format((int) $settings['default_increment'], 0, ',', '.')) ?>" required class="thousand-format-input w-full px-md py-sm rounded bg-surface-elevated border border-border-warm font-title text-title-md text-on-surface tabular-nums focus:border-terracotta focus:ring-1 focus:ring-terracotta">
                 </label>
                 <p class="font-body text-body-md text-on-surface-variant">
                   Menjadi nilai default saat menambah aset lelang baru.
@@ -361,10 +405,12 @@ $headerTitles = [
                     <?php
                       $editPayload = [
                           'id' => $a['id'],
+                          'company_id' => !empty($a['company_id']) ? (int) $a['company_id'] : 1,
                           'asset_code' => $a['asset_code'],
                           'title' => $a['title'],
                           'category' => $a['category'],
                           'description' => $a['description'],
+                          'specifications' => (string) ($a['specifications'] ?? ''),
                           'images' => $a['images_list'],
                           'open_bid' => (int) round((float) $a['open_bid']),
                           'bid_increment' => (int) round((float) $a['bid_increment']),
@@ -380,6 +426,7 @@ $headerTitles = [
                           <div>
                             <p class="font-label text-label-md text-on-surface"><?= Helpers::e($a['title']) ?></p>
                             <p class="font-label text-label-sm text-on-surface-variant tabular-nums"><?= Helpers::e($a['asset_code']) ?> • <?= Helpers::e($a['category']) ?> (<?= count($a['images_list']) ?> foto)</p>
+                            <p class="font-body text-[12px] text-[#6A5C56]"><?= Helpers::e($a['company_name'] ?: 'Belum dipilih Company') ?></p>
                           </div>
                         </div>
                       </td>
@@ -395,7 +442,15 @@ $headerTitles = [
                         <div>Tutup: <?= Helpers::e(date('d/m/Y H:i', strtotime((string) $a['end_time']))) ?></div>
                       </td>
                       <td class="px-md py-md font-label text-label-md">
-                        <?= match ($a['phase']) { 'ongoing' => 'Berlangsung', 'upcoming' => 'Akan Datang', 'draft' => 'Draft', default => 'Selesai' } ?>
+                        <?php if ($a['phase'] === 'ongoing'): ?>
+                          <span class="text-[#16A34A]">Berlangsung</span>
+                        <?php elseif ($a['phase'] === 'upcoming'): ?>
+                          <span class="text-[#6A5C56]">Akan Datang</span>
+                        <?php elseif ($a['phase'] === 'draft'): ?>
+                          <span class="text-on-surface-variant">Draft</span>
+                        <?php else: ?>
+                          <span class="text-[#DC2626]">Closed</span>
+                        <?php endif; ?>
                       </td>
                       <td class="px-lg py-md text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-xs">
@@ -555,15 +610,17 @@ $headerTitles = [
                         <div><?= Helpers::e($u['email'] ?: '-') ?></div>
                         <div class="tabular-nums"><?= Helpers::e($u['phone'] ?: '-') ?></div>
                       </td>
-                      <td class="px-md py-md font-label text-label-sm <?= $u['role'] === 'admin' ? 'text-terracotta-hover' : 'text-on-surface-variant' ?>">
-                        <?= strtoupper(Helpers::e($u['role'])) ?>
+                      <td class="px-md py-md font-label text-label-sm <?= $u['role'] !== 'user' ? 'text-terracotta-hover' : 'text-on-surface-variant' ?>">
+                        <?= Helpers::e(Helpers::roleLabel((string) $u['role'])) ?>
                       </td>
                       <td class="px-lg py-md text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-xs">
-                          <button type="button" data-edit-user='<?= Helpers::e(json_encode($u, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>' class="edit-user-btn px-md py-xs rounded border border-border-warm bg-surface-elevated hover:border-terracotta font-label text-label-sm text-on-surface">
-                            Edit
-                          </button>
-                          <?php if ((int) $u['id'] !== (int) $admin['id']): ?>
+                          <?php if ($u['role'] !== 'super_admin' || $adminRole === 'super_admin'): ?>
+                            <button type="button" data-edit-user='<?= Helpers::e(json_encode($u, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>' class="edit-user-btn px-md py-xs rounded border border-border-warm bg-surface-elevated hover:border-terracotta font-label text-label-sm text-on-surface">
+                              Edit
+                            </button>
+                          <?php endif; ?>
+                          <?php if ((int) $u['id'] !== (int) $admin['id'] && ($u['role'] !== 'super_admin' || $adminRole === 'super_admin')): ?>
                             <form method="POST" action="<?= Helpers::e(Helpers::baseUrl('/admin/users/delete')) ?>" onsubmit="return confirm('Hapus data karyawan ini?');" class="inline">
                               <input type="hidden" name="_csrf" value="<?= Helpers::e(Helpers::csrfToken()) ?>">
                               <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
@@ -580,18 +637,344 @@ $headerTitles = [
               </table>
             </div>
           </div>
+
+        <?php elseif ($tab === 'finance'): ?>
+          <!-- 1. Pengaturan Nomor Rekening 6 Company -->
+          <section class="flex flex-col gap-md">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div>
+                <h2 class="font-title text-title-lg text-on-surface">Rekening Resmi 6 Company Pemilik Aset</h2>
+                <p class="font-body text-body-md text-on-surface-variant">
+                  Nomor rekening di bawah ini otomatis muncul pada email invoice pemenang dan halaman upload bukti pembayaran sesuai Company aset terkait.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-lg">
+              <?php foreach ($companies as $comp): ?>
+                <form method="POST" action="<?= Helpers::e(Helpers::baseUrl('/admin/finance/company/save')) ?>" class="bg-surface border border-border-warm rounded-xl p-xl flex flex-col gap-md">
+                  <input type="hidden" name="_csrf" value="<?= Helpers::e(Helpers::csrfToken()) ?>">
+                  <input type="hidden" name="company_id" value="<?= (int) $comp['id'] ?>">
+
+                  <div class="flex items-start justify-between gap-sm pb-sm border-b border-border-warm">
+                    <div class="flex items-center gap-sm">
+                      <span class="w-8 h-8 rounded-lg bg-[#3B2314] text-white flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance</span>
+                      </span>
+                      <h3 class="font-title text-title-md text-on-surface leading-snug"><?= Helpers::e($comp['name']) ?></h3>
+                    </div>
+                  </div>
+
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-sm text-on-surface-variant uppercase">Bank</span>
+                    <input name="bank_name" type="text" required value="<?= Helpers::e($comp['bank_name']) ?>" placeholder="BCA / Mandiri" class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md text-on-surface">
+                  </label>
+
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-sm text-on-surface-variant uppercase">Nomor Rekening</span>
+                    <input name="account_number" type="text" required value="<?= Helpers::e($comp['account_number']) ?>" placeholder="5410-1122-001" class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-title text-body-md text-on-surface tabular-nums">
+                  </label>
+
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-sm text-on-surface-variant uppercase">Atas Nama</span>
+                    <input name="account_holder" type="text" required value="<?= Helpers::e($comp['account_holder']) ?>" class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md text-on-surface">
+                  </label>
+
+                  <button type="submit" class="mt-xs w-full py-sm px-md rounded bg-[#1E1E1D] text-white hover:bg-[#333331] font-label text-label-md transition-colors">
+                    Simpan Rekening Company
+                  </button>
+                </form>
+              <?php endforeach; ?>
+            </div>
+          </section>
+
+          <!-- 2. Final Pemenang Lelang & Verifikasi Pembayaran -->
+          <section class="bg-surface border border-border-warm rounded-xl overflow-hidden">
+            <div class="px-xl py-lg border-b border-border-warm flex flex-wrap items-center justify-between gap-sm">
+              <div>
+                <h2 class="font-title text-title-lg text-on-surface">Final Pemenang &amp; Status Pembayaran Lelang</h2>
+                <p class="font-body text-body-md text-on-surface-variant">Rekap aset lelang yang telah selesai beserta pemenang final, rekening tujuan, dan bukti pembayaran.</p>
+              </div>
+            </div>
+            <?php
+              $closedAssets = array_values(array_filter($assets, fn($a) => $a['phase'] === 'closed'));
+              $paymentsByAsset = [];
+              foreach ($payments as $pm) {
+                  $paymentsByAsset[(int) $pm['asset_id']] = $pm;
+              }
+            ?>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-highlight border-b border-border-warm">
+                    <th class="px-lg py-md font-label text-label-md text-on-surface-variant">Aset &amp; Company</th>
+                    <th class="px-md py-md font-label text-label-md text-on-surface-variant">Rekening Tujuan</th>
+                    <th class="px-md py-md font-label text-label-md text-on-surface-variant">Final Pemenang</th>
+                    <th class="px-md py-md font-label text-label-md text-on-surface-variant text-right">Harga Final</th>
+                    <th class="px-md py-md font-label text-label-md text-on-surface-variant">Bukti Bayar</th>
+                    <th class="px-lg py-md font-label text-label-md text-on-surface-variant text-right">Verifikasi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-warm">
+                  <?php if (empty($closedAssets)): ?>
+                    <tr>
+                      <td colspan="6" class="px-lg py-2xl text-center font-body text-body-md text-on-surface-variant">
+                        Belum ada lelang yang berstatus Selesai.
+                      </td>
+                    </tr>
+                  <?php else: ?>
+                    <?php foreach ($closedAssets as $ca):
+                      $pm = $paymentsByAsset[(int) $ca['id']] ?? null;
+                    ?>
+                      <tr>
+                        <td class="px-lg py-md">
+                          <p class="font-label text-label-md text-on-surface"><?= Helpers::e($ca['title']) ?></p>
+                          <p class="font-label text-label-sm text-on-surface-variant tabular-nums"><?= Helpers::e($ca['asset_code']) ?></p>
+                          <p class="font-body text-[12px] text-[#6A5C56]"><?= Helpers::e($ca['company_name'] ?: '-') ?></p>
+                        </td>
+                        <td class="px-md py-md font-body text-body-md text-on-surface">
+                          <div class="font-label text-label-md"><?= Helpers::e(($ca['bank_name'] ?: 'BCA') . ' • ' . ($ca['account_number'] ?: '-')) ?></div>
+                          <div class="text-[12px] text-on-surface-variant"><?= Helpers::e($ca['account_holder'] ?: ($ca['company_name'] ?: '-')) ?></div>
+                        </td>
+                        <td class="px-md py-md">
+                          <?php if (!empty($ca['top_bidder_name'])): ?>
+                            <p class="font-label text-label-md text-on-surface"><?= Helpers::e($ca['top_bidder_name']) ?></p>
+                            <p class="font-body text-[12px] text-on-surface-variant tabular-nums">NIP <?= Helpers::e($ca['top_bidder_nip']) ?> • <?= Helpers::e($ca['top_bidder_dept']) ?></p>
+                            <p class="font-body text-[12px] text-on-surface-variant"><?= Helpers::e($ca['top_bidder_email'] ?: '-') ?></p>
+                          <?php else: ?>
+                            <span class="font-body text-body-md text-on-surface-variant">Tidak ada penawar</span>
+                          <?php endif; ?>
+                        </td>
+                        <td class="px-md py-md font-title text-title-md text-[#16A34A] text-right tabular-nums whitespace-nowrap">
+                          <?= !empty($ca['top_bidder_name']) ? Helpers::e(Helpers::formatRupiah($ca['current_bid'])) : '-' ?>
+                        </td>
+                        <td class="px-md py-md">
+                          <?php if ($pm): ?>
+                            <?php
+                              $pBadge = match ($pm['status']) {
+                                  'verified' => 'bg-success-tint text-on-success-tint',
+                                  'rejected' => 'bg-urgent-tint text-on-urgent-tint',
+                                  default => 'bg-amber-100 text-amber-900',
+                              };
+                              $pText = match ($pm['status']) {
+                                  'verified' => 'Lunas Terverifikasi',
+                                  'rejected' => 'Ditolak',
+                                  default => 'Menunggu Verifikasi',
+                              };
+                            ?>
+                            <span class="inline-block px-sm py-0.5 rounded-full font-label text-label-sm <?= $pBadge ?>"><?= Helpers::e($pText) ?></span>
+                            <div class="mt-xs">
+                              <a href="<?= Helpers::e(Helpers::resolveImageUrl($pm['proof_image'])) ?>" target="_blank" rel="noopener" class="font-label text-label-sm text-terracotta-hover hover:underline">
+                                Lihat Bukti Transfer →
+                              </a>
+                            </div>
+                          <?php elseif (!empty($ca['top_bidder_name'])): ?>
+                            <span class="font-label text-label-sm text-on-surface-variant">Belum upload bukti</span>
+                          <?php else: ?>
+                            <span class="font-label text-label-sm text-on-surface-variant">-</span>
+                          <?php endif; ?>
+                        </td>
+                        <td class="px-lg py-md text-right whitespace-nowrap">
+                          <?php if ($pm): ?>
+                            <div class="inline-flex items-center gap-xs">
+                              <?php if ($pm['status'] !== 'verified'): ?>
+                                <form method="POST" action="<?= Helpers::e(Helpers::baseUrl('/admin/finance/payment/verify')) ?>" class="inline">
+                                  <input type="hidden" name="_csrf" value="<?= Helpers::e(Helpers::csrfToken()) ?>">
+                                  <input type="hidden" name="payment_id" value="<?= (int) $pm['id'] ?>">
+                                  <input type="hidden" name="asset_id" value="<?= (int) $ca['id'] ?>">
+                                  <input type="hidden" name="user_id" value="<?= (int) $pm['user_id'] ?>">
+                                  <input type="hidden" name="status" value="verified">
+                                  <button type="submit" class="px-md py-xs rounded bg-[#16A34A] text-white hover:bg-[#15803D] font-label text-label-sm">Verifikasi Lunas</button>
+                                </form>
+                              <?php endif; ?>
+                              <?php if ($pm['status'] !== 'rejected'): ?>
+                                <form method="POST" action="<?= Helpers::e(Helpers::baseUrl('/admin/finance/payment/verify')) ?>" class="inline">
+                                  <input type="hidden" name="_csrf" value="<?= Helpers::e(Helpers::csrfToken()) ?>">
+                                  <input type="hidden" name="payment_id" value="<?= (int) $pm['id'] ?>">
+                                  <input type="hidden" name="asset_id" value="<?= (int) $ca['id'] ?>">
+                                  <input type="hidden" name="user_id" value="<?= (int) $pm['user_id'] ?>">
+                                  <input type="hidden" name="status" value="rejected">
+                                  <button type="submit" class="px-md py-xs rounded border border-urgent/40 bg-urgent-tint text-on-urgent-tint font-label text-label-sm">Tolak</button>
+                                </form>
+                              <?php endif; ?>
+                            </div>
+                          <?php endif; ?>
+                        </td>
+                      </tr>
+                    <?php endforeach; ?>
+                  <?php endif; ?>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        <?php elseif ($tab === 'finance_live'): ?>
+          <!-- Barang Sedang Dilelang & Daftar Penawarnya (Dedicated Sidebar Tab for Finance) -->
+          <section class="flex flex-col gap-md">
+            <div>
+              <h2 class="font-title text-title-lg text-on-surface">Barang Sedang Dilelang &amp; Daftar Penawar Aktif</h2>
+              <p class="font-body text-body-md text-on-surface-variant">Pantauan barang yang sedang berlangsung maupun terjadwal beserta seluruh penawar yang masuk.</p>
+            </div>
+            <?php
+              $liveAssets = array_values(array_filter($assets, fn($a) => in_array($a['phase'], ['ongoing', 'upcoming'], true)));
+            ?>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-lg">
+              <?php foreach ($liveAssets as $la):
+                $bList = $assetBidders[(int) $la['id']] ?? [];
+              ?>
+                <div class="bg-surface border border-border-warm rounded-xl overflow-hidden flex flex-col">
+                  <div class="px-lg py-md bg-surface-highlight border-b border-border-warm flex items-start justify-between gap-sm">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-xs flex-wrap">
+                        <span class="px-sm py-0.5 rounded-full font-label text-[11px] <?= $la['phase'] === 'ongoing' ? 'bg-success-tint text-on-success-tint' : 'bg-white border border-border-warm text-on-surface' ?>">
+                          <?= $la['phase'] === 'ongoing' ? 'Sedang Berlangsung' : 'Akan Datang' ?>
+                        </span>
+                        <span class="font-label text-label-sm text-on-surface-variant tabular-nums"><?= Helpers::e($la['asset_code']) ?></span>
+                      </div>
+                      <h3 class="font-title text-title-md text-on-surface mt-xs"><?= Helpers::e($la['title']) ?></h3>
+                      <p class="font-body text-[12px] text-[#6A5C56]"><?= Helpers::e($la['company_name'] ?: '-') ?> • Tutup: <?= Helpers::e(Helpers::formatDateWib((string) $la['end_time'])) ?></p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="font-label text-[11px] text-on-surface-variant uppercase block">Tertinggi Saat Ini</span>
+                      <span class="font-title text-title-md text-terracotta-hover tabular-nums"><?= Helpers::e(Helpers::formatRupiah($la['current_bid'])) ?></span>
+                    </div>
+                  </div>
+
+                  <div class="p-md flex-1">
+                    <?php if (empty($bList)): ?>
+                      <p class="font-body text-body-md text-on-surface-variant py-md text-center">Belum ada penawar untuk barang ini.</p>
+                    <?php else: ?>
+                      <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-body-md">
+                          <thead>
+                            <tr class="border-b border-border-warm text-on-surface-variant font-label text-label-sm">
+                              <th class="py-xs pr-sm">Penawar (NIP)</th>
+                              <th class="py-xs px-sm">Divisi</th>
+                              <th class="py-xs px-sm text-right">Bid Tertinggi</th>
+                              <th class="py-xs pl-sm text-right">Status</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-border-warm/60">
+                            <?php foreach ($bList as $bRow): ?>
+                              <tr>
+                                <td class="py-xs pr-sm">
+                                  <span class="font-label text-label-sm text-on-surface"><?= Helpers::e($bRow['full_name']) ?></span>
+                                  <span class="font-body text-[11px] text-on-surface-variant block tabular-nums"><?= Helpers::e($bRow['nip']) ?></span>
+                                </td>
+                                <td class="py-xs px-sm font-body text-[12px] text-on-surface-variant"><?= Helpers::e($bRow['department']) ?></td>
+                                <td class="py-xs px-sm font-label text-label-sm text-on-surface text-right tabular-nums"><?= Helpers::e(Helpers::formatRupiah($bRow['max_bid'])) ?></td>
+                                <td class="py-xs pl-sm text-right">
+                                  <?php if ((int) $bRow['is_highest'] === 1): ?>
+                                    <span class="px-xs py-0.5 rounded bg-success-tint text-on-success-tint font-label text-[11px]">Memimpin</span>
+                                  <?php else: ?>
+                                    <span class="font-label text-[11px] text-on-surface-variant"><?= (int) $bRow['bids_count'] ?>× bid</span>
+                                  <?php endif; ?>
+                                </td>
+                              </tr>
+                            <?php endforeach; ?>
+                          </tbody>
+                        </table>
+                      </div>
+                    <?php endif; ?>
+                  </div>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          </section>
+
+        <?php elseif ($tab === 'email_logs'): ?>
+          <div class="bg-surface border border-border-warm rounded-lg overflow-hidden">
+            <div class="px-xl py-lg border-b border-border-warm flex flex-wrap items-center justify-between gap-md">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface">Log Pengiriman Email Otomatis</h2>
+                <p class="font-body text-body-md text-on-surface-variant">Setiap email invoice pemenang, pemberitahuan kalah, dan notifikasi GA dicatat di sini.</p>
+              </div>
+              <form method="GET" action="<?= Helpers::e(Helpers::baseUrl('/admin')) ?>" class="flex items-center gap-sm">
+                <input type="hidden" name="tab" value="email_logs">
+                <label for="email-type-filter" class="font-label text-label-md text-on-surface whitespace-nowrap">Filter Jenis:</label>
+                <select id="email-type-filter" name="email_type" onchange="this.form.submit()" class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md text-on-surface">
+                  <option value="" <?= ($emailTypeFilter ?? '') === '' ? 'selected' : '' ?>>Semua (Winner &amp; Loser)</option>
+                  <option value="winner_invoice" <?= ($emailTypeFilter ?? '') === 'winner_invoice' ? 'selected' : '' ?>>Winner (Invoice Pemenang)</option>
+                  <option value="payment_reminder_h1" <?= ($emailTypeFilter ?? '') === 'payment_reminder_h1' ? 'selected' : '' ?>>Reminder Bayar H-1</option>
+                  <option value="winner_forfeit_notice" <?= ($emailTypeFilter ?? '') === 'winner_forfeit_notice' ? 'selected' : '' ?>>Pemenang Gugur / Pindah Tangan</option>
+                  <option value="loser_notice" <?= ($emailTypeFilter ?? '') === 'loser_notice' ? 'selected' : '' ?>>Loser (Belum Beruntung)</option>
+                  <option value="ga_winner_alert" <?= ($emailTypeFilter ?? '') === 'ga_winner_alert' ? 'selected' : '' ?>>Notif GA (Pemenang Lelang)</option>
+                  <option value="finance_payment_alert" <?= ($emailTypeFilter ?? '') === 'finance_payment_alert' ? 'selected' : '' ?>>Notif Finance (Verifikasi Bayar)</option>
+                  <option value="payment_verified_user" <?= ($emailTypeFilter ?? '') === 'payment_verified_user' ? 'selected' : '' ?>>User (Pembayaran Diverifikasi)</option>
+                  <option value="ga_payment_verified" <?= ($emailTypeFilter ?? '') === 'ga_payment_verified' ? 'selected' : '' ?>>Notif GA (Diverifikasi Finance)</option>
+                  <option value="ga_payment_alert" <?= ($emailTypeFilter ?? '') === 'ga_payment_alert' ? 'selected' : '' ?>>Notifikasi Bayar GA (Lama)</option>
+                </select>
+              </form>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-highlight border-b border-border-warm">
+                    <th class="px-lg py-md font-label text-label-md text-on-surface-variant">Waktu</th>
+                    <th class="px-md py-md font-label text-label-md text-on-surface-variant">Jenis</th>
+                    <th class="px-md py-md font-label text-label-md text-on-surface-variant">Penerima</th>
+                    <th class="px-md py-md font-label text-label-md text-on-surface-variant">Subjek</th>
+                    <th class="px-md py-md font-label text-label-md text-on-surface-variant">Status</th>
+                    <th class="px-lg py-md font-label text-label-md text-on-surface-variant text-right">Isi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-warm">
+                  <?php if (empty($emailLogs)): ?>
+                    <tr>
+                      <td colspan="6" class="px-lg py-2xl text-center font-body text-body-md text-on-surface-variant">Belum ada email otomatis yang dikirimkan.</td>
+                    </tr>
+                  <?php else: ?>
+                    <?php foreach ($emailLogs as $log): ?>
+                      <tr>
+                        <td class="px-lg py-md font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap"><?= Helpers::e(Helpers::formatDateWib((string) $log['created_at'])) ?></td>
+                        <td class="px-md py-md font-label text-label-sm text-on-surface uppercase"><?= Helpers::e($log['email_type']) ?></td>
+                        <td class="px-md py-md">
+                          <div class="font-label text-label-md text-on-surface"><?= Helpers::e($log['recipient_name'] ?: '-') ?></div>
+                          <div class="font-body text-[12px] text-on-surface-variant"><?= Helpers::e($log['recipient_email']) ?></div>
+                        </td>
+                        <td class="px-md py-md font-body text-body-md text-on-surface"><?= Helpers::e($log['subject']) ?></td>
+                        <td class="px-md py-md font-label text-label-sm text-on-surface-variant"><?= Helpers::e($log['delivery_status']) ?></td>
+                        <td class="px-lg py-md text-right">
+                          <button type="button" data-email-html="<?= Helpers::e($log['body_html']) ?>" data-email-subject="<?= Helpers::e($log['subject']) ?>" class="preview-email-btn px-md py-xs rounded border border-border-warm bg-white hover:border-terracotta font-label text-label-sm">
+                            Lihat Email
+                          </button>
+                        </td>
+                      </tr>
+                    <?php endforeach; ?>
+                  <?php endif; ?>
+                </tbody>
+              </table>
+            </div>
+          </div>
         <?php endif; ?>
       </main>
+    </div>
+  </div>
+
+  <!-- Email Preview Modal -->
+  <div id="email-preview-modal" class="hidden fixed inset-0 z-50 bg-dark-scrim/60 items-center justify-center p-lg overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white border border-border-warm rounded-xl max-w-2xl w-full overflow-hidden shadow-2xl my-auto">
+      <div class="px-xl py-md border-b border-border-warm flex items-center justify-between bg-surface">
+        <h3 id="email-preview-title" class="font-title text-title-md text-on-surface truncate">Pratinjau Email</h3>
+        <button type="button" id="close-email-preview" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="email-preview-body" class="p-lg max-h-[75vh] overflow-y-auto bg-neutral-100"></div>
     </div>
   </div>
 
   <!-- Mobile Floating iPhone-Style Bottom Sidebar Dock -->
   <?php
     $mobileDockLabels = [
-      'cms' => 'CMS',
+      'ringkasan' => 'Ringkasan',
       'aset' => 'Aset',
-      'bid' => 'Bid',
+      'monitoring' => 'Bid',
+      'finance' => 'Finance',
+      'finance_live' => 'Penawar',
+      'cms' => 'CMS',
       'karyawan' => 'Pegawai',
+      'email_logs' => 'Email',
     ];
   ?>
   <nav aria-label="Navigasi Admin Mobile" class="lg:hidden fixed bottom-4 inset-x-4 z-40 mx-auto max-w-md rounded-[28px] bg-[#3B2314]/95 backdrop-blur-md border border-white/15 shadow-2xl px-2 py-1.5 flex items-center justify-around gap-1">
@@ -613,7 +996,7 @@ $headerTitles = [
 
   <!-- Asset Add/Edit Modal -->
   <div id="asset-modal" class="hidden fixed inset-0 z-50 bg-dark-scrim/60 items-center justify-center p-lg overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="bg-surface border border-border-warm rounded-lg max-w-2xl w-full p-2xl flex flex-col gap-lg shadow-xl my-auto">
+    <div class="bg-surface border border-border-warm rounded-lg max-w-2xl w-full max-h-[92vh] overflow-y-auto p-2xl flex flex-col gap-lg shadow-xl my-auto">
       <div class="flex items-center justify-between border-b border-border-warm pb-md">
         <h3 id="asset-modal-title" class="font-title text-title-lg text-on-surface">Tambah Aset Lelang</h3>
         <button type="button" id="close-asset-modal" class="text-on-surface-variant hover:text-on-surface">
@@ -624,6 +1007,15 @@ $headerTitles = [
       <form id="asset-form" method="POST" action="<?= Helpers::e(Helpers::baseUrl('/admin/assets/save')) ?>" enctype="multipart/form-data" class="flex flex-col gap-md">
         <input type="hidden" name="_csrf" value="<?= Helpers::e(Helpers::csrfToken()) ?>">
         <input type="hidden" name="id" id="asset-id" value="0">
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface">Company Pemilik Aset</span>
+          <select name="company_id" id="asset-company" required class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md">
+            <?php foreach ($companies as $comp): ?>
+              <option value="<?= (int) $comp['id'] ?>"><?= Helpers::e($comp['name']) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
           <label class="flex flex-col gap-xs">
@@ -648,19 +1040,70 @@ $headerTitles = [
           <input name="title" id="asset-title" type="text" required class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md">
         </label>
 
-        <label class="flex flex-col gap-xs">
-          <span class="font-label text-label-md text-on-surface">Deskripsi &amp; Kondisi Barang</span>
-          <textarea name="description" id="asset-description" rows="3" required class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md"></textarea>
-        </label>
+        <!-- Rich Textbox 1: Deskripsi Barang -->
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface">Deskripsi Barang</span>
+          <div class="rounded border border-border-warm overflow-hidden bg-surface-elevated">
+            <div class="bg-surface-highlight border-b border-border-warm px-sm py-xs flex flex-wrap items-center gap-1" role="toolbar" aria-label="Toolbar Deskripsi Barang">
+              <button type="button" data-rte-target="asset-description-editor" data-rte-cmd="bold" title="Bold" class="rte-btn px-sm py-1 rounded hover:bg-black/10 font-bold text-[13px] text-on-surface">B</button>
+              <button type="button" data-rte-target="asset-description-editor" data-rte-cmd="italic" title="Italic" class="rte-btn px-sm py-1 rounded hover:bg-black/10 italic text-[13px] text-on-surface">I</button>
+              <button type="button" data-rte-target="asset-description-editor" data-rte-cmd="underline" title="Underline" class="rte-btn px-sm py-1 rounded hover:bg-black/10 underline text-[13px] text-on-surface">U</button>
+              <span class="w-px h-4 bg-border-warm mx-0.5"></span>
+              <button type="button" data-rte-target="asset-description-editor" data-rte-cmd="insertUnorderedList" title="Poin Bullet" class="rte-btn inline-flex items-center gap-0.5 px-sm py-1 rounded hover:bg-black/10 text-[12px] font-label text-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_list_bulleted</span>
+              </button>
+              <button type="button" data-rte-target="asset-description-editor" data-rte-cmd="insertOrderedList" title="Nomor Poin" class="rte-btn inline-flex items-center gap-0.5 px-sm py-1 rounded hover:bg-black/10 text-[12px] font-label text-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_list_numbered</span>
+              </button>
+              <button type="button" data-rte-target="asset-description-editor" data-rte-cmd="checklist" title="Poin Check" class="rte-btn inline-flex items-center gap-0.5 px-sm py-1 rounded hover:bg-black/10 text-[12px] font-label text-[#16A34A]">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">checklist</span>
+                <span>Check</span>
+              </button>
+              <button type="button" data-rte-target="asset-description-editor" data-rte-cmd="removeFormat" title="Hapus Format" class="rte-btn inline-flex items-center px-sm py-1 rounded hover:bg-black/10 text-[12px] font-label text-on-surface-variant ml-auto">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_clear</span>
+              </button>
+            </div>
+            <div id="asset-description-editor" contenteditable="true" class="rich-content min-h-[110px] max-h-48 overflow-y-auto px-md py-sm font-body text-body-md text-on-surface focus:outline-none"></div>
+          </div>
+          <textarea name="description" id="asset-description" class="hidden"></textarea>
+        </div>
+
+        <!-- Rich Textbox 2: Kondisi & Spesifikasi Barang -->
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface">Kondisi &amp; Spesifikasi Barang</span>
+          <div class="rounded border border-border-warm overflow-hidden bg-surface-elevated">
+            <div class="bg-surface-highlight border-b border-border-warm px-sm py-xs flex flex-wrap items-center gap-1" role="toolbar" aria-label="Toolbar Kondisi dan Spesifikasi">
+              <button type="button" data-rte-target="asset-specs-editor" data-rte-cmd="bold" title="Bold" class="rte-btn px-sm py-1 rounded hover:bg-black/10 font-bold text-[13px] text-on-surface">B</button>
+              <button type="button" data-rte-target="asset-specs-editor" data-rte-cmd="italic" title="Italic" class="rte-btn px-sm py-1 rounded hover:bg-black/10 italic text-[13px] text-on-surface">I</button>
+              <button type="button" data-rte-target="asset-specs-editor" data-rte-cmd="underline" title="Underline" class="rte-btn px-sm py-1 rounded hover:bg-black/10 underline text-[13px] text-on-surface">U</button>
+              <span class="w-px h-4 bg-border-warm mx-0.5"></span>
+              <button type="button" data-rte-target="asset-specs-editor" data-rte-cmd="insertUnorderedList" title="Poin Bullet" class="rte-btn inline-flex items-center gap-0.5 px-sm py-1 rounded hover:bg-black/10 text-[12px] font-label text-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_list_bulleted</span>
+              </button>
+              <button type="button" data-rte-target="asset-specs-editor" data-rte-cmd="insertOrderedList" title="Nomor Poin" class="rte-btn inline-flex items-center gap-0.5 px-sm py-1 rounded hover:bg-black/10 text-[12px] font-label text-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_list_numbered</span>
+              </button>
+              <button type="button" data-rte-target="asset-specs-editor" data-rte-cmd="checklist" title="Poin Check" class="rte-btn inline-flex items-center gap-0.5 px-sm py-1 rounded hover:bg-black/10 text-[12px] font-label text-[#16A34A]">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">checklist</span>
+                <span>Check</span>
+              </button>
+              <button type="button" data-rte-target="asset-specs-editor" data-rte-cmd="removeFormat" title="Hapus Format" class="rte-btn inline-flex items-center px-sm py-1 rounded hover:bg-black/10 text-[12px] font-label text-on-surface-variant ml-auto">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_clear</span>
+              </button>
+            </div>
+            <div id="asset-specs-editor" contenteditable="true" class="rich-content min-h-[96px] max-h-44 overflow-y-auto px-md py-sm font-body text-body-md text-on-surface focus:outline-none"></div>
+          </div>
+          <textarea name="specifications" id="asset-specs" class="hidden"></textarea>
+        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
           <label class="flex flex-col gap-xs">
             <span class="font-label text-label-md text-on-surface">Open Bid (Rp)</span>
-            <input name="open_bid" id="asset-open-bid" type="number" min="1000" step="1000" required class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md tabular-nums">
+            <input name="open_bid" id="asset-open-bid" type="text" inputmode="numeric" placeholder="1.500.000" required class="thousand-format-input px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md tabular-nums">
           </label>
           <label class="flex flex-col gap-xs">
             <span class="font-label text-label-md text-on-surface">Kelipatan Bid (Rp)</span>
-            <input name="bid_increment" id="asset-increment" type="number" min="1000" step="1000" value="<?= (int) $settings['default_increment'] ?>" required class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md tabular-nums">
+            <input name="bid_increment" id="asset-increment" type="text" inputmode="numeric" value="<?= Helpers::e(number_format((int) $settings['default_increment'], 0, ',', '.')) ?>" required class="thousand-format-input px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md tabular-nums">
           </label>
           <label class="flex flex-col gap-xs">
             <span class="font-label text-label-md text-on-surface">Status Publikasi</span>
@@ -686,8 +1129,9 @@ $headerTitles = [
         <div id="existing-images-container" class="flex flex-wrap gap-sm"></div>
 
         <label class="flex flex-col gap-xs">
-          <span class="font-label text-label-md text-on-surface">Upload Foto Barang (Maks. 5 Foto Total)</span>
-          <input name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp" class="font-body text-body-md text-on-surface file:mr-md file:py-sm file:px-md file:rounded file:border file:border-border-warm file:bg-surface-highlight file:font-label file:text-label-md">
+          <span class="font-label text-label-md text-on-surface">Upload Foto Barang (Maks. 10 Foto Total • Maks. 3MB / Foto)</span>
+          <input id="asset-photos-input" name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp" class="font-body text-body-md text-on-surface file:mr-md file:py-sm file:px-md file:rounded file:border file:border-border-warm file:bg-surface-highlight file:font-label file:text-label-md">
+          <span id="asset-photos-hint" class="font-label text-label-sm text-on-surface-variant">Pilih hingga 10 foto JPG, PNG, atau WebP dengan ukuran masing-masing maksimal 3MB.</span>
         </label>
 
         <div class="flex justify-end gap-md pt-md border-t border-border-warm">
@@ -720,8 +1164,12 @@ $headerTitles = [
           <label class="flex flex-col gap-xs">
             <span class="font-label text-label-md text-on-surface">Role</span>
             <select name="role" id="user-role" class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md">
-              <option value="user">User (Karyawan)</option>
-              <option value="admin">Admin</option>
+              <option value="user">User Lelang (Karyawan)</option>
+              <option value="admin_aset">Admin Aset Lelang</option>
+              <option value="admin_finance">Admin Finance</option>
+              <?php if ($adminRole === 'super_admin'): ?>
+                <option value="super_admin">Super Admin</option>
+              <?php endif; ?>
             </select>
           </label>
         </div>
@@ -799,6 +1247,72 @@ $headerTitles = [
       }
     });
 
+    // Thousand separator auto-dot formatting (e.g. 1500000 -> 1.500.000)
+    function formatThousandDots(val) {
+      const digits = String(val ?? "").replace(/\D+/g, "");
+      if (!digits) return "";
+      return Number(digits).toLocaleString("id-ID");
+    }
+
+    document.querySelectorAll(".thousand-format-input").forEach(inp => {
+      inp.addEventListener("input", () => {
+        inp.value = formatThousandDots(inp.value);
+      });
+    });
+
+    // Rich Text Editor Helpers (Deskripsi & Kondisi Spesifikasi)
+    const descEditor = document.getElementById("asset-description-editor");
+    const descHidden = document.getElementById("asset-description");
+    const specsEditor = document.getElementById("asset-specs-editor");
+    const specsHidden = document.getElementById("asset-specs");
+
+    function toEditorHtml(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) return "";
+      if (/<\s*(p|br|b|strong|i|em|u|ul|ol|li|div)\b/i.test(s)) return s;
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>");
+    }
+
+    function syncEditorsToHidden() {
+      if (descEditor && descHidden) descHidden.value = descEditor.innerHTML.trim();
+      if (specsEditor && specsHidden) specsHidden.value = specsEditor.innerHTML.trim();
+    }
+
+    descEditor?.addEventListener("input", syncEditorsToHidden);
+    specsEditor?.addEventListener("input", syncEditorsToHidden);
+
+    document.querySelectorAll(".rte-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.rteTarget);
+        const cmd = btn.dataset.rteCmd;
+        if (!target) return;
+        target.focus();
+        if (cmd === "checklist") {
+          document.execCommand("insertUnorderedList", false, null);
+          const sel = window.getSelection();
+          let node = sel?.anchorNode;
+          while (node && node !== target && node.nodeName !== "UL") {
+            node = node.parentNode;
+          }
+          if (node && node.nodeName === "UL") {
+            node.classList.toggle("rich-checklist");
+          }
+        } else {
+          document.execCommand(cmd, false, null);
+        }
+        syncEditorsToHidden();
+      });
+    });
+
+    document.getElementById("asset-form")?.addEventListener("submit", e => {
+      syncEditorsToHidden();
+      if (descEditor && descEditor.textContent.trim() === "") {
+        e.preventDefault();
+        alert("Deskripsi Barang wajib diisi.");
+        descEditor.focus();
+      }
+    });
+
     // Asset Modal Logic
     const assetModal = document.getElementById("asset-modal");
     const existingImgsWrap = document.getElementById("existing-images-container");
@@ -806,12 +1320,16 @@ $headerTitles = [
     function openAssetModal(data = null) {
       document.getElementById("asset-modal-title").textContent = data ? "Edit Aset Lelang" : "Tambah Aset Lelang";
       document.getElementById("asset-id").value = data ? data.id : 0;
+      const compSel = document.getElementById("asset-company");
+      if (compSel) compSel.value = data && data.company_id ? String(data.company_id) : (compSel.options[0]?.value || "1");
       document.getElementById("asset-code").value = data ? data.asset_code : "";
       document.getElementById("asset-title").value = data ? data.title : "";
       document.getElementById("asset-category").value = data ? data.category : "Elektronik";
-      document.getElementById("asset-description").value = data ? data.description : "";
-      document.getElementById("asset-open-bid").value = data ? data.open_bid : "";
-      document.getElementById("asset-increment").value = data ? data.bid_increment : <?= (int) $settings['default_increment'] ?>;
+      if (descEditor) descEditor.innerHTML = data ? toEditorHtml(data.description) : "";
+      if (specsEditor) specsEditor.innerHTML = data ? toEditorHtml(data.specifications || "") : "";
+      syncEditorsToHidden();
+      document.getElementById("asset-open-bid").value = data ? formatThousandDots(data.open_bid) : "";
+      document.getElementById("asset-increment").value = formatThousandDots(data ? data.bid_increment : <?= (int) $settings['default_increment'] ?>);
       document.getElementById("asset-status").value = data ? data.status : "active";
       document.getElementById("asset-start").value = data ? data.start_time : "";
       document.getElementById("asset-end").value = data ? data.end_time : "";
@@ -843,6 +1361,25 @@ $headerTitles = [
     document.getElementById("close-asset-modal")?.addEventListener("click", closeAssetModal);
     document.getElementById("cancel-asset-modal")?.addEventListener("click", closeAssetModal);
 
+    const photosInput = document.getElementById("asset-photos-input");
+    const photosHint = document.getElementById("asset-photos-hint");
+    photosInput?.addEventListener("change", () => {
+      const files = Array.from(photosInput.files || []);
+      const existingCount = existingImgsWrap ? existingImgsWrap.querySelectorAll('input[name="existing_images[]"]').length : 0;
+      const maxSize = 3 * 1024 * 1024;
+      const oversized = files.filter(f => f.size > maxSize);
+      if (existingCount + files.length > 10) {
+        photosHint.textContent = `Maksimal total 10 foto per aset (saat ini sudah ada ${existingCount} foto + ${files.length} dipilih).`;
+        photosHint.classList.add("text-urgent");
+      } else if (oversized.length > 0) {
+        photosHint.textContent = `File melebihi 3MB: ${oversized.map(f => f.name).join(", ")}. Gunakan foto maks. 3MB.`;
+        photosHint.classList.add("text-urgent");
+      } else {
+        photosHint.textContent = `${files.length} foto siap diunggah (maks. 10 foto total, 3MB/foto).`;
+        photosHint.classList.remove("text-urgent");
+      }
+    });
+
     document.querySelectorAll(".edit-asset-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         openAssetModal(JSON.parse(btn.dataset.editAsset));
@@ -863,7 +1400,7 @@ $headerTitles = [
     const userPwWrap = document.getElementById("user-password-wrap");
 
     function syncUserRolePw() {
-      if (userRoleSelect.value === "admin") {
+      if (userRoleSelect.value !== "user") {
         userPwWrap.classList.remove("hidden");
         userPwWrap.classList.add("flex");
       } else {
@@ -873,6 +1410,21 @@ $headerTitles = [
     }
 
     userRoleSelect?.addEventListener("change", syncUserRolePw);
+
+    // Email preview modal
+    const emailModal = document.getElementById("email-preview-modal");
+    document.querySelectorAll(".preview-email-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("email-preview-title").textContent = btn.dataset.emailSubject || "Pratinjau Email";
+        document.getElementById("email-preview-body").innerHTML = btn.dataset.emailHtml || "";
+        emailModal.classList.remove("hidden");
+        emailModal.classList.add("flex");
+      });
+    });
+    document.getElementById("close-email-preview")?.addEventListener("click", () => {
+      emailModal.classList.add("hidden");
+      emailModal.classList.remove("flex");
+    });
 
     function openUserModal(data = null) {
       document.getElementById("user-modal-title").textContent = data ? "Edit Karyawan" : "Tambah Karyawan";

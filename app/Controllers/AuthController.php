@@ -45,6 +45,7 @@ class AuthController
         }
 
         Auth::loginUser($user);
+        $_SESSION['show_rules_popup'] = true;
         Helpers::redirect('/');
     }
 
@@ -115,6 +116,6 @@ class AuthController
 
         Auth::clearAdminRateLimit($ip);
         Auth::loginUser($admin);
-        Helpers::redirect('/admin');
+        Helpers::redirect('/admin?tab=' . Auth::defaultAdminTab((string) $admin['role']));
     }
 }

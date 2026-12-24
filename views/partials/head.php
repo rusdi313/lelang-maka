@@ -12,6 +12,8 @@ $bodyClass = $bodyClass ?? 'min-h-screen bg-white text-on-surface font-body anti
   <meta name="csrf-token" content="<?= Helpers::e(Helpers::csrfToken()) ?>">
   <title><?= Helpers::e($pageTitle) ?></title>
   <link rel="icon" type="image/png" href="<?= Helpers::e(Helpers::baseUrl('uploads/assets/Logo-Maka.png')) ?>">
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+  <link rel="stylesheet" href="https://use.typekit.net/jgv7oko.css">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     globalThis.tailwind = globalThis.tailwind || {};
@@ -78,25 +80,32 @@ $bodyClass = $bodyClass ?? 'min-h-screen bg-white text-on-surface font-body anti
             'page-x': '48px',
           },
           fontFamily: {
-            'display': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
-            'headline': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
-            'title': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
-            'body': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
-            'label': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
-            'sans': ['intel-one-display-medium', 'Helvetica', 'Arial', 'sans-serif'],
+            'display': ['"lato"', 'sans-serif'],
+            'headline': ['"lato"', 'sans-serif'],
+            'title': ['"lato"', 'sans-serif'],
+            'body': ['"lato"', 'sans-serif'],
+            'label': ['"lato"', 'sans-serif'],
+            'sans': ['"lato"', 'sans-serif'],
+          },
+          fontWeight: {
+            'thin': '200',
+            'normal': '400',
+            'medium': '500',
+            'semibold': '500',
+            'bold': '700',
           },
           fontSize: {
-            'display-lg': ['56px', { lineHeight: '54px', letterSpacing: '-0.04em', fontWeight: '300' }],
-            'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.03em', fontWeight: '300' }],
-            'headline-lg': ['32px', { lineHeight: '35px', letterSpacing: '-0.03em', fontWeight: '300' }],
-            'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '-0.025em', fontWeight: '400' }],
-            'title-lg': ['18px', { lineHeight: '23px', letterSpacing: '-0.02em', fontWeight: '500' }],
-            'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.015em', fontWeight: '500' }],
-            'body-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.015em', fontWeight: '400' }],
-            'body-md': ['14px', { lineHeight: '19px', letterSpacing: '-0.01em', fontWeight: '400' }],
+            'display-lg': ['56px', { lineHeight: '54px', letterSpacing: '-0.03em', fontWeight: '700' }],
+            'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.025em', fontWeight: '700' }],
+            'headline-lg': ['32px', { lineHeight: '36px', letterSpacing: '-0.025em', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '23px', letterSpacing: '-0.015em', fontWeight: '500' }],
+            'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '500' }],
+            'body-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '19px', letterSpacing: '-0.005em', fontWeight: '400' }],
             'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '500' }],
-            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
-            'label-sm': ['12px', { lineHeight: '15px', letterSpacing: '0.04em', fontWeight: '500' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.015em', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '15px', letterSpacing: '0.03em', fontWeight: '500' }],
           },
           transitionDuration: {
             'state-change': '150ms',
@@ -112,18 +121,15 @@ $bodyClass = $bodyClass ?? 'min-h-screen bg-white text-on-surface font-body anti
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
-    @font-face {
-      font-family: 'intel-one-display-medium';
-      src: url('https://db.onlinewebfonts.com/t/49a911c18b95aa29c42432750a138d1e.woff2') format('woff2'),
-           url('https://db.onlinewebfonts.com/t/49a911c18b95aa29c42432750a138d1e.woff') format('woff'),
-           url('https://db.onlinewebfonts.com/t/49a911c18b95aa29c42432750a138d1e.ttf') format('truetype');
-      font-weight: 400 700;
-      font-style: normal;
-      font-display: swap;
-    }
     html, body {
-      font-family: intel-one-display-medium, Helvetica, Arial, sans-serif;
+      font-family: "lato", sans-serif;
+      font-weight: 400;
+      font-style: normal;
     }
+    .lato-thin { font-family: "lato", sans-serif; font-weight: 200; font-style: normal; }
+    .lato-regular { font-family: "lato", sans-serif; font-weight: 400; font-style: normal; }
+    .lato-semibold { font-family: "lato", sans-serif; font-weight: 500; font-style: normal; }
+    .lato-bold { font-family: "lato", sans-serif; font-weight: 700; font-style: normal; }
     .material-symbols-outlined {
       display: inline-block;
       width: 1em;
@@ -138,6 +144,16 @@ $bodyClass = $bodyClass ?? 'min-h-screen bg-white text-on-surface font-body anti
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    .rich-content p { margin-bottom: 0.5rem; }
+    .rich-content p:last-child { margin-bottom: 0; }
+    .rich-content ul { list-style-type: disc; padding-left: 1.35rem; margin: 0.45rem 0; }
+    .rich-content ol { list-style-type: decimal; padding-left: 1.35rem; margin: 0.45rem 0; }
+    .rich-content ul.rich-checklist { list-style: none; padding-left: 0; }
+    .rich-content ul.rich-checklist li { position: relative; padding-left: 1.4rem; margin-bottom: 0.25rem; }
+    .rich-content ul.rich-checklist li::before { content: "✓"; position: absolute; left: 0; top: 0; color: #16A34A; font-weight: 700; }
+    .rich-content b, .rich-content strong { font-weight: 700; }
+    .rich-content i, .rich-content em { font-style: italic; }
+    .rich-content u { text-decoration: underline; }
     [hidden] { display: none !important; }
   </style>
 </head>

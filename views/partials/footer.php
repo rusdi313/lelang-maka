@@ -60,16 +60,16 @@ $footerCurveBg = ($isHomePage ?? false) ? 'bg-white' : 'bg-surface';
           <span class="font-label text-label-sm text-neutral-400 mb-xs">Panduan Lelang</span>
           <a href="<?= Helpers::e(Helpers::baseUrl('/#aturan')) ?>" class="font-body text-body-md text-neutral-200 hover:text-white transition-colors">Syarat Karyawan Aktif</a>
           <a href="<?= Helpers::e(Helpers::baseUrl('/#aturan')) ?>" class="font-body text-body-md text-neutral-200 hover:text-white transition-colors">Aturan Kelipatan Bid</a>
-          <a href="<?= Helpers::e(Helpers::baseUrl('/#aturan')) ?>" class="font-body text-body-md text-neutral-200 hover:text-white transition-colors">Serah Terima GA/IT</a>
+          <a href="<?= Helpers::e(Helpers::baseUrl('/#aturan')) ?>" class="font-body text-body-md text-neutral-200 hover:text-white transition-colors">Serah Terima GA</a>
           <a href="<?= Helpers::e(Helpers::baseUrl('/katalog')) ?>" class="font-body text-body-md text-neutral-200 hover:text-white transition-colors">Inspeksi Unit Studio</a>
         </div>
 
         <div class="flex flex-col gap-xs">
           <span class="font-label text-label-sm text-neutral-400 mb-xs">Bantuan Internal</span>
           <span class="font-body text-body-md text-neutral-200">Tim Asset Management</span>
-          <span class="font-body text-body-md text-neutral-200">IT Operations MAKA</span>
-          <a href="mailto:asset-ops@maka.id" class="font-body text-body-md text-amber-300 hover:underline">asset-ops@maka.id</a>
-          <span class="font-body text-body-md text-neutral-400">Gedung MAKA Lt. 3 • Ext. 412</span>
+          <span class="font-body text-body-md text-neutral-200">General Affairs (GA) MAKA</span>
+          <a href="mailto:support@maka.id" class="font-body text-body-md text-amber-300 hover:underline">support@maka.id</a>
+          <span class="font-body text-body-md text-neutral-400">PT Makna Angan Karya Andanu</span>
         </div>
       </div>
 

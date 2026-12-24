@@ -20,10 +20,13 @@ class UserModel
     {
         $pdo = Database::getConnection();
         $stmt = $pdo->prepare(
-            "SELECT * FROM users WHERE role = 'admin' AND (nip = :id_nip OR email = :id_email) LIMIT 1"
+            "SELECT * FROM users
+             WHERE role IN ('super_admin', 'admin_aset', 'admin_finance', 'admin')
+               AND (nip = :id_nip OR email = :id_email OR full_name = :id_name)
+             LIMIT 1"
         );
         $clean = trim($identifier);
-        $stmt->execute([':id_nip' => $clean, ':id_email' => $clean]);
+        $stmt->execute([':id_nip' => $clean, ':id_email' => $clean, ':id_name' => $clean]);
         $row = $stmt->fetch();
         return $row ?: null;
     }
@@ -62,8 +65,11 @@ class UserModel
     public static function create(array $data): int
     {
         $pdo = Database::getConnection();
+        $role = in_array($data['role'] ?? 'user', ['user', 'super_admin', 'admin_aset', 'admin_finance'], true)
+            ? (string) $data['role']
+            : 'user';
         $pinHash = null;
-        if (($data['role'] ?? 'user') === 'admin' && !empty($data['password'])) {
+        if ($role !== 'user' && !empty($data['password'])) {
             $pinHash = password_hash((string) $data['password'], PASSWORD_BCRYPT);
         }
         $stmt = $pdo->prepare(
@@ -77,7 +83,7 @@ class UserModel
             ':department' => trim((string) $data['department']),
             ':email' => !empty($data['email']) ? trim((string) $data['email']) : null,
             ':phone' => !empty($data['phone']) ? trim((string) $data['phone']) : null,
-            ':role' => ($data['role'] ?? 'user') === 'admin' ? 'admin' : 'user',
+            ':role' => $role,
         ]);
         return (int) $pdo->lastInsertId();
     }
@@ -85,6 +91,9 @@ class UserModel
     public static function update(int $id, array $data): void
     {
         $pdo = Database::getConnection();
+        $role = in_array($data['role'] ?? 'user', ['user', 'super_admin', 'admin_aset', 'admin_finance'], true)
+            ? (string) $data['role']
+            : 'user';
         $fields = [
             'nip = :nip',
             'full_name = :full_name',
@@ -100,7 +109,7 @@ class UserModel
             ':department' => trim((string) $data['department']),
             ':email' => !empty($data['email']) ? trim((string) $data['email']) : null,
             ':phone' => !empty($data['phone']) ? trim((string) $data['phone']) : null,
-            ':role' => ($data['role'] ?? 'user') === 'admin' ? 'admin' : 'user',
+            ':role' => $role,
         ];
 
         if (!empty($data['password'])) {
@@ -143,7 +152,10 @@ class UserModel
                 $skipped++;
                 continue;
             }
-            $role = strtolower(trim((string) ($row['role'] ?? 'user'))) === 'admin' ? 'admin' : 'user';
+            $rawRole = strtolower(trim((string) ($row['role'] ?? 'user')));
+            $role = in_array($rawRole, ['user', 'super_admin', 'admin_aset', 'admin_finance'], true)
+                ? $rawRole
+                : ($rawRole === 'admin' ? 'super_admin' : 'user');
             $stmt->execute([
                 ':nip' => $nip,
                 ':full_name' => $fullName,

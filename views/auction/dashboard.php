@@ -27,14 +27,12 @@ $leaderText = $asset['top_bidder_name']
     ? ('Pemimpin Lelang Saat Ini: ' . $asset['top_bidder_name'] . ' — Divisi ' . $asset['top_bidder_dept'])
     : 'Belum ada penawaran masuk — Jadilah penawar pertama!';
 
-$descParagraphs = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', (string) $asset['description']) ?: [])));
-if (empty($descParagraphs) && trim((string) $asset['description']) !== '') {
-    $descParagraphs = [trim((string) $asset['description'])];
-}
+$descHtml = Helpers::sanitizeRichHtml((string) ($asset['description'] ?? ''));
+$specsHtml = Helpers::sanitizeRichHtml((string) ($asset['specifications'] ?? ''));
 
-// Build concise bullet highlights from description sentences
+// Build concise bullet highlights from description plain text
 $highlightBullets = [];
-$fullDescText = trim(preg_replace('/\s+/', ' ', (string) $asset['description']));
+$fullDescText = Helpers::plainTextExcerpt((string) $asset['description']);
 if ($fullDescText !== '') {
     $sentences = preg_split('/(?<=[.!?])\s+|\s*\|\s*/', $fullDescText) ?: [];
     foreach ($sentences as $s) {
@@ -87,21 +85,32 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
     <!-- Main 3-Column Single Product Cockpit -->
     <section aria-label="Detail Aset & Panel Penawaran" class="bg-surface-elevated border border-border-subtle rounded-lg p-xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
 
-      <!-- Left Column: Gallery (4 cols) -->
+      <!-- Left Column: Gallery with Left/Right Arrows & Touch Swipe (4 cols) -->
       <div class="lg:col-span-4 flex flex-col gap-md">
-        <div class="relative aspect-square rounded-lg overflow-hidden bg-surface border border-border-subtle">
+        <div id="gallery-main-wrap" class="relative aspect-square rounded-lg overflow-hidden bg-surface border border-border-subtle select-none" style="touch-action: pan-y;">
           <img
             id="gallery-main-img"
             src="<?= Helpers::e($mainImg) ?>"
             onerror="this.onerror=null;this.src='<?= Helpers::e($fallbackImg) ?>'"
             alt="<?= Helpers::e($asset['title']) ?>"
-            class="w-full h-full object-cover"
+            class="w-full h-full object-cover transition-opacity duration-200 pointer-events-none"
           >
+          <?php if (count($images) > 1): ?>
+            <button id="gallery-prev-btn" type="button" aria-label="Foto sebelumnya" class="absolute left-sm top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 backdrop-blur-sm border border-black/10 text-[#0B0B0D] hover:bg-white shadow-md flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_left</span>
+            </button>
+            <button id="gallery-next-btn" type="button" aria-label="Foto berikutnya" class="absolute right-sm top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 backdrop-blur-sm border border-black/10 text-[#0B0B0D] hover:bg-white shadow-md flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_right</span>
+            </button>
+            <span id="gallery-counter" class="absolute bottom-sm right-sm px-sm py-0.5 rounded-full bg-black/65 text-white font-label text-label-sm tabular-nums">
+              1 / <?= count($images) ?>
+            </span>
+          <?php endif; ?>
         </div>
 
         <?php if (count($images) > 1): ?>
-          <div class="grid grid-cols-4 gap-sm" role="group" aria-label="Pilih foto aset">
-            <?php foreach (array_slice($images, 0, 4) as $idx => $imgUrl): ?>
+          <div class="grid grid-cols-4 sm:grid-cols-5 gap-sm" role="group" aria-label="Pilih foto aset">
+            <?php foreach (array_slice($images, 0, 10) as $idx => $imgUrl): ?>
               <button
                 type="button"
                 data-gallery-src="<?= Helpers::e($imgUrl) ?>"
@@ -128,8 +137,8 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
             <?= Helpers::e($asset['category']) ?>
           </span>
           <span class="text-border-strong">•</span>
-          <span id="active-bidders-count" data-design-text-token="label-sm" class="font-label text-label-sm text-gray-caption tabular-nums">
-            (<?= (int) $asset['unique_bidders'] ?> Penawar Aktif)
+          <span data-design-text-token="label-sm" class="px-sm py-0.5 rounded bg-surface border border-border-subtle font-label text-label-sm text-on-surface tabular-nums">
+            <?= Helpers::e($asset['asset_code']) ?>
           </span>
         </div>
 
@@ -155,7 +164,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
         <?php endif; ?>
 
         <div class="flex flex-wrap items-center gap-sm">
-          <span class="px-md py-xs rounded bg-success-tint text-on-success-tint font-label text-label-sm uppercase">TERVERIFIKASI IT OPS</span>
+          <span class="px-md py-xs rounded bg-success-tint text-on-success-tint font-label text-label-sm uppercase">TERVERIFIKASI TIM GA</span>
           <span class="px-md py-xs rounded bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] font-label text-label-sm uppercase tabular-nums">
             +KELIPATAN <?= Helpers::e(Helpers::formatRupiah($asset['bid_increment'])) ?>
           </span>
@@ -199,7 +208,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
                 <?= Helpers::e($leaderText) ?>
               </span>
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-[#544843]">
-                Unit dapat dicek langsung di ruang IT / GA sebelum waktu lelang ditutup.
+                Unit dapat dicek langsung di ruang GA sebelum waktu lelang ditutup.
               </span>
             </div>
           </div>
@@ -207,7 +216,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
 
         <!-- Metadata Footer -->
         <div class="pt-md border-t border-border-subtle flex flex-col gap-xs font-body text-body-md text-gray-caption">
-          <div><span class="font-label text-on-surface">KODE ASET:</span> <span class="tabular-nums"><?= Helpers::e($asset['asset_code']) ?></span></div>
+          <div><span class="font-label text-on-surface">COMPANY:</span> <span><?= Helpers::e($asset['company_name'] ?: 'PT Makna Angan Karya Andanu') ?></span></div>
           <div><span class="font-label text-on-surface">KATEGORI:</span> <?= Helpers::e($asset['category']) ?></div>
           <div><span class="font-label text-on-surface">JADWAL BUKA:</span> <span class="tabular-nums text-[#16A34A] font-medium"><?= Helpers::e(Helpers::formatDateWib((string) $asset['start_time'])) ?></span></div>
           <div><span class="font-label text-on-surface">JADWAL TUTUP:</span> <span class="tabular-nums text-[#DC2626] font-medium"><?= Helpers::e(Helpers::formatDateWib((string) $asset['end_time'])) ?></span></div>
@@ -250,13 +259,30 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
             </button>
           </div>
 
-          <div id="bid-closed-notice" class="<?= $isOngoing ? 'hidden' : 'flex' ?> px-md py-md rounded bg-surface-elevated border border-border-subtle items-start gap-sm">
-            <span class="material-symbols-outlined text-title-md text-cold-blue shrink-0" aria-hidden="true">info</span>
-            <p id="bid-closed-text" class="font-body text-body-md text-on-surface">
-              <?= $isUpcoming
-                  ? 'Lelang belum dibuka. Anda dapat menawar mulai ' . Helpers::e(Helpers::formatDateWib((string) $asset['start_time'])) . '.'
-                  : 'Lelang telah ditutup dan pemenang tertinggi telah dikunci oleh sistem.' ?>
-            </p>
+          <div id="bid-closed-notice" class="<?= $isOngoing ? 'hidden' : 'flex' ?> flex-col gap-sm">
+            <div class="px-md py-md rounded bg-surface-elevated border border-border-subtle flex items-start gap-sm">
+              <span class="material-symbols-outlined text-title-md text-cold-blue shrink-0" aria-hidden="true">info</span>
+              <p id="bid-closed-text" class="font-body text-body-md text-on-surface">
+                <?= $isUpcoming
+                    ? 'Lelang belum dibuka. Anda dapat menawar mulai ' . Helpers::e(Helpers::formatDateWib((string) $asset['start_time'])) . '.'
+                    : 'Lelang telah ditutup dan pemenang tertinggi telah dikunci oleh sistem.' ?>
+              </p>
+            </div>
+            <?php if ($isClosed && (int) ($asset['top_bidder_id'] ?? 0) === (int) $user['id']): ?>
+              <?php if (($asset['payment_status'] ?? '') === 'verified'): ?>
+                <div class="px-md py-sm rounded bg-success-tint text-on-success-tint font-label text-label-md text-center">
+                  Pembayaran Terverifikasi Lunas ✓
+                </div>
+              <?php elseif (($asset['payment_status'] ?? '') === 'pending_verification'): ?>
+                <a href="<?= Helpers::e(Helpers::baseUrl('/pembayaran/' . $asset['id'])) ?>" class="w-full py-md px-md rounded bg-success-tint text-on-success-tint border border-success/30 font-label text-label-md text-center hover:opacity-90 transition-opacity">
+                  Bukti Bayar Diterima — Lihat Status →
+                </a>
+              <?php else: ?>
+                <a href="<?= Helpers::e(Helpers::baseUrl('/pembayaran/' . $asset['id'])) ?>" class="w-full py-md px-md rounded bg-[#16A34A] text-white hover:bg-[#15803D] font-label text-label-md text-center transition-colors">
+                  Upload Bukti Pembayaran →
+                </a>
+              <?php endif; ?>
+            <?php endif; ?>
           </div>
 
           <div class="pt-sm border-t border-border-subtle flex flex-col gap-xs">
@@ -273,8 +299,8 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
         <!-- Quick Support Box -->
         <div class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-xs">
           <span class="self-start px-sm py-xs rounded bg-deep-blue text-on-deep-blue font-label text-label-sm uppercase">Bantuan Inspeksi</span>
-          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Ext. 412 — Tim IT Ops</span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm text-gray-caption">Lokasi unit: Gedung MAKA Lt. 3</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Tim GA</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-gray-caption">PT Makna Angan Karya Andanu</span>
         </div>
       </aside>
     </section>
@@ -373,12 +399,8 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
       </div>
 
       <div id="tab-desc" role="tabpanel" class="tab-panel p-2xl flex flex-col gap-xl">
-        <div class="flex flex-col gap-md max-w-4xl">
-          <?php foreach ($descParagraphs as $pIdx => $para): ?>
-            <p data-design-text-token="body-lg" class="font-body text-body-lg <?= $pIdx === 0 ? 'text-on-surface' : 'text-gray-caption' ?>">
-              <?= nl2br(Helpers::e($para)) ?>
-            </p>
-          <?php endforeach; ?>
+        <div class="rich-content font-body text-body-lg text-on-surface leading-relaxed max-w-4xl">
+          <?= $descHtml ?>
         </div>
 
         <?php if (count($images) > 1): ?>
@@ -395,7 +417,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
         <?php endif; ?>
       </div>
 
-      <div id="tab-spec" role="tabpanel" class="tab-panel hidden p-2xl">
+      <div id="tab-spec" role="tabpanel" class="tab-panel hidden p-2xl flex-col gap-xl">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
           <div class="p-lg rounded bg-surface border border-border-subtle">
             <div data-design-text-token="label-sm" class="font-label text-label-sm text-gray-caption uppercase">Kode Inventaris</div>
@@ -414,13 +436,21 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
             <div data-design-text-token="title-md" class="font-title text-title-md text-on-surface mt-xs tabular-nums"><?= Helpers::e(Helpers::formatRupiah($asset['bid_increment'])) ?></div>
           </div>
         </div>
+        <?php if ($specsHtml !== ''): ?>
+          <div class="pt-lg border-t border-border-subtle">
+            <h3 class="font-title text-title-md text-on-surface uppercase mb-sm">Kondisi &amp; Spesifikasi Detail</h3>
+            <div class="rich-content font-body text-body-lg text-on-surface leading-relaxed max-w-4xl bg-surface border border-border-subtle rounded-lg p-lg">
+              <?= $specsHtml ?>
+            </div>
+          </div>
+        <?php endif; ?>
       </div>
 
       <div id="tab-rules" role="tabpanel" class="tab-panel hidden p-2xl">
         <ul class="flex flex-col gap-sm font-body text-body-lg text-on-surface list-disc pl-xl max-w-3xl">
-          <li>Pemenang dihubungi tim GA &amp; IT Operations maksimal 1×24 jam setelah lelang ditutup.</li>
+          <li>Pemenang dihubungi tim GA maksimal 1×24 jam setelah lelang ditutup.</li>
           <li>Pelunasan dilakukan melalui transfer rekening internal atau pemotongan gaji sesuai kebijakan HR.</li>
-          <li>Pengambilan unit dilakukan langsung di kantor pusat MAKA (Lt. 3) dengan menunjukkan kartu karyawan.</li>
+          <li>Pengambilan unit dilakukan langsung di PT Makna Angan Karya Andanu dengan menunjukkan kartu karyawan.</li>
         </ul>
       </div>
     </section>
@@ -576,7 +606,6 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
       remainingSeconds = Number(a.remaining_seconds || 0);
       currentPhase = a.phase;
 
-      document.getElementById("active-bidders-count").textContent = `(${a.unique_bidders} Penawar Aktif)`;
       document.getElementById("current-leader-text").textContent = a.top_bidder_name
         ? `Pemimpin Lelang Saat Ini: ${a.top_bidder_name} — Divisi ${a.top_bidder_dept}`
         : "Belum ada penawaran masuk — Jadilah penawar pertama!";
@@ -586,23 +615,57 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
       renderCountdown();
     }
 
-    // Gallery switching
-    document.querySelectorAll(".gallery-thumb").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const mainImg = document.getElementById("gallery-main-img");
-        mainImg.src = btn.dataset.gallerySrc;
-        mainImg.alt = btn.dataset.galleryAlt;
+    // Gallery slider switching (thumbnails + prev/next arrows + mobile touch swipe)
+    const galleryThumbs = Array.from(document.querySelectorAll(".gallery-thumb"));
+    const galleryMainImg = document.getElementById("gallery-main-img");
+    const galleryMainWrap = document.getElementById("gallery-main-wrap");
+    const galleryPrevBtn = document.getElementById("gallery-prev-btn");
+    const galleryNextBtn = document.getElementById("gallery-next-btn");
+    const galleryCounter = document.getElementById("gallery-counter");
+    const GALLERY_IMAGES = <?= json_encode(array_values($images), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+    let galleryIndex = 0;
 
-        document.querySelectorAll(".gallery-thumb").forEach(other => {
-          other.setAttribute("aria-pressed", "false");
-          other.classList.remove("border-2", "border-cold-blue");
-          other.classList.add("border", "border-border-subtle");
-        });
-        btn.setAttribute("aria-pressed", "true");
-        btn.classList.remove("border", "border-border-subtle");
-        btn.classList.add("border-2", "border-cold-blue");
+    function showGallerySlide(idx) {
+      if (!GALLERY_IMAGES.length || !galleryMainImg) return;
+      galleryIndex = (idx + GALLERY_IMAGES.length) % GALLERY_IMAGES.length;
+      galleryMainImg.src = GALLERY_IMAGES[galleryIndex];
+      galleryMainImg.alt = <?= json_encode($asset['title']) ?> + " foto " + (galleryIndex + 1);
+      if (galleryCounter) {
+        galleryCounter.textContent = `${galleryIndex + 1} / ${GALLERY_IMAGES.length}`;
+      }
+      galleryThumbs.forEach((btn, bIdx) => {
+        const active = bIdx === galleryIndex;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.classList.toggle("border-2", active);
+        btn.classList.toggle("border-cold-blue", active);
+        btn.classList.toggle("border", !active);
+        btn.classList.toggle("border-border-subtle", !active);
       });
+    }
+
+    galleryThumbs.forEach((btn, idx) => {
+      btn.addEventListener("click", () => showGallerySlide(idx));
     });
+    galleryPrevBtn?.addEventListener("click", () => showGallerySlide(galleryIndex - 1));
+    galleryNextBtn?.addEventListener("click", () => showGallerySlide(galleryIndex + 1));
+
+    if (galleryMainWrap && GALLERY_IMAGES.length > 1) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      galleryMainWrap.addEventListener("touchstart", e => {
+        if (!e.touches || !e.touches[0]) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      galleryMainWrap.addEventListener("touchend", e => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+          showGallerySlide(dx < 0 ? galleryIndex + 1 : galleryIndex - 1);
+        }
+      }, { passive: true });
+    }
 
     // Tab switching
     document.querySelectorAll(".asset-tab").forEach(tab => {

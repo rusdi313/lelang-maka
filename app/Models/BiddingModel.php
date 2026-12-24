@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\Database;
+use App\Core\Helpers;
+use App\Core\Mailer;
 use Throwable;
 
 class BiddingModel
@@ -89,10 +91,14 @@ class BiddingModel
                 MAX(CASE WHEN b.user_id = :uid3 THEN b.bid_time END) AS my_last_bid_time,
                 COALESCE(MAX(CASE WHEN b.is_highest = 1 THEN b.bid_amount END), a.open_bid) AS current_bid,
                 MAX(CASE WHEN b.is_highest = 1 THEN b.user_id END) AS top_bidder_id,
-                MAX(CASE WHEN b.is_highest = 1 THEN u.full_name END) AS top_bidder_name
+                MAX(CASE WHEN b.is_highest = 1 THEN u.full_name END) AS top_bidder_name,
+                MAX(c.name) AS company_name,
+                MAX(ap.status) AS payment_status
             FROM assets a
             INNER JOIN biddings b ON b.asset_id = a.id
             LEFT JOIN users u ON u.id = b.user_id
+            LEFT JOIN companies c ON c.id = a.company_id
+            LEFT JOIN auction_payments ap ON ap.asset_id = a.id
             WHERE a.status <> 'draft'
               AND EXISTS (SELECT 1 FROM biddings ub WHERE ub.asset_id = a.id AND ub.user_id = :uid4)
             GROUP BY a.id
@@ -138,6 +144,8 @@ class BiddingModel
                 'current_bid' => (float) $row['current_bid'],
                 'is_winning' => ((int) ($row['top_bidder_id'] ?? 0) === $userId),
                 'top_bidder_name' => $row['top_bidder_name'] ?: null,
+                'company_name' => $row['company_name'] ?: null,
+                'payment_status' => $row['payment_status'] ?: null,
             ];
         }, $rows);
     }
@@ -179,6 +187,7 @@ class BiddingModel
                     $closeStmt->execute([':id' => $assetId]);
                 }
                 $pdo->commit();
+                Mailer::dispatchAuctionClosureEmails($assetId);
                 return ['success' => false, 'status' => 400, 'message' => 'Lelang telah berakhir dan pemenang telah dikunci.'];
             }
 
@@ -191,7 +200,7 @@ class BiddingModel
             $topStmt = $pdo->prepare(
                 'SELECT id, user_id, bid_amount
                  FROM biddings
-                 WHERE asset_id = :asset_id AND is_highest = 1
+                 WHERE asset_id = :asset_id AND is_highest = 1 AND is_forfeited = 0
                  ORDER BY bid_amount DESC, id DESC
                  LIMIT 1 FOR UPDATE'
             );
@@ -206,8 +215,8 @@ class BiddingModel
                 return ['success' => false, 'status' => 422, 'message' => 'Nominal penawaran tidak valid.'];
             }
 
-            // 4. Validate bid minimum and increment against current highest bid (or open_bid when no bids yet)
-            if ($currentTop) {
+            // 4. Validate bid minimum and increment against current highest bid (or open_bid when no valid bids yet)
+            if ($currentTop && (int) round((float) $currentTop['bid_amount']) >= $openBid) {
                 $currentHighest = (int) round((float) $currentTop['bid_amount']);
                 $minRequired = $currentHighest + $increment;
                 if ($bidAmount < $minRequired) {
@@ -237,6 +246,14 @@ class BiddingModel
                 }
             }
 
+            // Gather other participants before inserting new bid so we can send outbid notifications
+            $prevWinnerUserId = $currentTop ? (int) $currentTop['user_id'] : 0;
+            $otherBiddersStmt = $pdo->prepare(
+                'SELECT DISTINCT user_id FROM biddings WHERE asset_id = :asset_id AND user_id <> :uid AND is_forfeited = 0'
+            );
+            $otherBiddersStmt->execute([':asset_id' => $assetId, ':uid' => $userId]);
+            $otherBidderIds = array_map('intval', $otherBiddersStmt->fetchAll(\PDO::FETCH_COLUMN));
+
             // 5. Demote previous highest bid(s) and insert new highest bid
             $resetStmt = $pdo->prepare('UPDATE biddings SET is_highest = 0 WHERE asset_id = :asset_id AND is_highest = 1');
             $resetStmt->execute([':asset_id' => $assetId]);
@@ -252,6 +269,38 @@ class BiddingModel
             ]);
 
             $pdo->commit();
+
+            // Notify outbid / competing participants (non-blocking)
+            try {
+                $bidderRow = UserModel::findById($userId);
+                $bidderLabel = $bidderRow ? ($bidderRow['full_name'] . ' (' . $bidderRow['department'] . ')') : 'Karyawan lain';
+                $amountFmt = Helpers::formatRupiah($bidAmount);
+
+                foreach ($otherBidderIds as $targetUid) {
+                    if ($targetUid === $prevWinnerUserId) {
+                        NotificationModel::create(
+                            $targetUid,
+                            $assetId,
+                            'outbid',
+                            "Tersalip pada {$asset['title']}!",
+                            "{$bidderLabel} baru saja mengajukan {$amountFmt}. Segera naikkan penawaran Anda agar tidak kalah saing!",
+                            '/lelang/' . $assetId
+                        );
+                    } else {
+                        NotificationModel::create(
+                            $targetUid,
+                            $assetId,
+                            'outbid',
+                            "Penawaran Baru: {$asset['title']}",
+                            "{$bidderLabel} menawar {$amountFmt}. Pantau lelang ini agar tetap bersaing.",
+                            '/lelang/' . $assetId
+                        );
+                    }
+                }
+            } catch (Throwable) {
+                // Keep bidding response fast and resilient
+            }
+
             return ['success' => true, 'status' => 200, 'message' => 'Penawaran berhasil diajukan!'];
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
@@ -292,9 +341,9 @@ class BiddingModel
             $pdo->prepare('UPDATE biddings SET is_highest = 0 WHERE asset_id = :asset_id')
                 ->execute([':asset_id' => $assetId]);
 
-            // Promote highest remaining bid if any
+            // Promote highest remaining non-forfeited bid if any
             $prevStmt = $pdo->prepare(
-                'SELECT id FROM biddings WHERE asset_id = :asset_id ORDER BY bid_amount DESC, id DESC LIMIT 1'
+                'SELECT id FROM biddings WHERE asset_id = :asset_id AND is_forfeited = 0 ORDER BY bid_amount DESC, id DESC LIMIT 1'
             );
             $prevStmt->execute([':asset_id' => $assetId]);
             $prev = $prevStmt->fetch();
@@ -312,5 +361,52 @@ class BiddingModel
             }
             return ['success' => false, 'message' => 'Gagal membatalkan penawaran.'];
         }
+    }
+
+    /**
+     * Returns bidder summaries grouped by asset_id for Finance & Monitoring overview.
+     */
+    public static function biddersGroupedByAsset(): array
+    {
+        $pdo = Database::getConnection();
+        $rows = $pdo->query(
+            'SELECT b.asset_id, b.user_id, u.nip, u.full_name, u.department, u.email, u.phone,
+                    MAX(b.bid_amount) AS max_bid,
+                    COUNT(b.id) AS bids_count,
+                    MAX(b.is_highest) AS is_highest,
+                    MAX(b.bid_time) AS last_bid_time
+             FROM biddings b
+             JOIN users u ON u.id = b.user_id
+             GROUP BY b.asset_id, b.user_id, u.nip, u.full_name, u.department, u.email, u.phone
+             ORDER BY max_bid DESC, last_bid_time DESC'
+        )->fetchAll();
+
+        $grouped = [];
+        foreach ($rows as $row) {
+            $aid = (int) $row['asset_id'];
+            $grouped[$aid][] = $row;
+        }
+        return $grouped;
+    }
+
+    public static function recentEmailLogs(int $limit = 80, ?string $emailType = null): array
+    {
+        $pdo = Database::getConnection();
+        $sql = 'SELECT e.*, a.asset_code, a.title AS asset_title
+                FROM email_logs e
+                LEFT JOIN assets a ON a.id = e.asset_id';
+        $hasType = ($emailType !== null && $emailType !== '');
+        if ($hasType) {
+            $sql .= ' WHERE e.email_type = :email_type';
+        }
+        $sql .= ' ORDER BY e.id DESC LIMIT :lim';
+
+        $stmt = $pdo->prepare($sql);
+        if ($hasType) {
+            $stmt->bindValue(':email_type', $emailType, \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':lim', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 }

@@ -6,10 +6,14 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Exporter;
 use App\Core\Helpers;
+use App\Core\Mailer;
 use App\Core\Uploader;
 use App\Core\View;
 use App\Models\AssetModel;
 use App\Models\BiddingModel;
+use App\Models\CompanyModel;
+use App\Models\NotificationModel;
+use App\Models\PaymentModel;
 use App\Models\SettingModel;
 use App\Models\UserModel;
 
@@ -18,20 +22,35 @@ class AdminController
     public function index(): void
     {
         $admin = Auth::requireAdmin();
-        $tab = (string) ($_GET['tab'] ?? 'cms');
-        if (!in_array($tab, ['ringkasan', 'aset', 'monitoring', 'cms', 'karyawan'], true)) {
-            $tab = 'cms';
-        }
+        $role = Auth::normalizedRole((string) ($admin['role'] ?? 'user'));
+        $allowedTabs = Auth::allowedAdminTabs($role);
+        $requestedTab = (string) ($_GET['tab'] ?? '');
+        $tab = in_array($requestedTab, $allowedTabs, true)
+            ? $requestedTab
+            : Auth::defaultAdminTab($role);
 
         $filterAssetId = isset($_GET['asset_id']) ? (int) $_GET['asset_id'] : null;
         $userSearch = isset($_GET['user_q']) ? (string) $_GET['user_q'] : null;
+        $emailType = (string) ($_GET['email_type'] ?? '');
+        if (!in_array($emailType, ['', 'winner_invoice', 'loser_notice', 'ga_payment_alert'], true)) {
+            $emailType = '';
+        }
 
         View::render('admin/index', [
             'admin' => $admin,
+            'adminRole' => $role,
+            'allowedTabs' => $allowedTabs,
             'tab' => $tab,
             'settings' => SettingModel::all(),
             'metrics' => BiddingModel::summaryMetrics(),
             'assets' => AssetModel::allForAdmin(),
+            'companies' => CompanyModel::all(),
+            'payments' => PaymentModel::allWithDetails(),
+            'assetBidders' => BiddingModel::biddersGroupedByAsset(),
+            'emailLogs' => BiddingModel::recentEmailLogs(80, $emailType),
+            'emailTypeFilter' => $emailType,
+            'adminNotifications' => NotificationModel::forUser((int) $admin['id'], 15),
+            'adminUnreadNotifs' => NotificationModel::unreadCount((int) $admin['id']),
             'recentBids' => BiddingModel::recentAll($filterAssetId, 120),
             'filterAssetId' => $filterAssetId,
             'users' => UserModel::all($userSearch),
@@ -43,7 +62,7 @@ class AdminController
 
     public function saveCms(): void
     {
-        Auth::requireAdmin();
+        Auth::requireRole(['super_admin', 'admin_aset']);
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid.');
             Helpers::redirect('/admin?tab=cms');
@@ -57,7 +76,7 @@ class AdminController
             if ($uploaded !== null) {
                 $heroImage = $uploaded;
             } else {
-                Helpers::flash('admin_error', 'Format gambar Hero tidak valid (gunakan JPG/PNG/WebP maksimal 5MB).');
+                Helpers::flash('admin_error', 'Format gambar Hero tidak valid (gunakan JPG/PNG/WebP maksimal 3MB).');
                 Helpers::redirect('/admin?tab=cms');
             }
         } elseif (!empty($_POST['hero_image_url'])) {
@@ -84,24 +103,31 @@ class AdminController
 
     public function saveAsset(): void
     {
-        Auth::requireAdmin();
+        Auth::requireRole(['super_admin', 'admin_aset']);
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid.');
             Helpers::redirect('/admin?tab=aset');
         }
 
         $id = (int) ($_POST['id'] ?? 0);
+        $companyId = (int) ($_POST['company_id'] ?? 0);
         $assetCode = trim((string) ($_POST['asset_code'] ?? ''));
         $title = trim((string) ($_POST['title'] ?? ''));
         $category = trim((string) ($_POST['category'] ?? 'Elektronik'));
-        $description = trim((string) ($_POST['description'] ?? ''));
+        $description = Helpers::sanitizeRichHtml((string) ($_POST['description'] ?? ''));
+        $specifications = Helpers::sanitizeRichHtml((string) ($_POST['specifications'] ?? ''));
         $openBid = (float) preg_replace('/\D+/', '', (string) ($_POST['open_bid'] ?? '0'));
         $bidIncrement = (float) preg_replace('/\D+/', '', (string) ($_POST['bid_increment'] ?? '100000'));
         $startTimeRaw = str_replace('T', ' ', trim((string) ($_POST['start_time'] ?? '')));
         $endTimeRaw = str_replace('T', ' ', trim((string) ($_POST['end_time'] ?? '')));
         $status = (string) ($_POST['status'] ?? 'active');
 
-        if ($assetCode === '' || $title === '' || $description === '' || $openBid <= 0 || $bidIncrement <= 0 || $startTimeRaw === '' || $endTimeRaw === '') {
+        if ($companyId <= 0 || !CompanyModel::find($companyId)) {
+            Helpers::flash('admin_error', 'Pilih Company pemilik aset terlebih dahulu.');
+            Helpers::redirect('/admin?tab=aset');
+        }
+
+        if ($assetCode === '' || $title === '' || Helpers::plainTextExcerpt($description) === '' || $openBid <= 0 || $bidIncrement <= 0 || $startTimeRaw === '' || $endTimeRaw === '') {
             Helpers::flash('admin_error', 'Lengkapi seluruh kolom aset lelang dengan benar.');
             Helpers::redirect('/admin?tab=aset');
         }
@@ -113,31 +139,38 @@ class AdminController
             Helpers::redirect('/admin?tab=aset');
         }
 
-        // Preserve retained existing images (max 5 total)
+        // Preserve retained existing images (max 10 total, max 3MB per photo)
         $existingImages = $_POST['existing_images'] ?? [];
         if (!is_array($existingImages)) {
             $existingImages = [];
         }
         $images = array_values(array_filter(array_map('strval', $existingImages), fn($p) => trim($p) !== ''));
 
+        $rejectedPhotos = [];
         if (!empty($_FILES['photos']['name'][0])) {
-            $remainingSlots = max(0, 5 - count($images));
+            $remainingSlots = max(0, 10 - count($images));
             if ($remainingSlots > 0) {
-                $uploaded = Uploader::saveMultipleImages($_FILES['photos'], 'assets', $remainingSlots);
+                $uploaded = Uploader::saveMultipleImages($_FILES['photos'], 'assets', $remainingSlots, $rejectedPhotos);
                 $images = array_merge($images, $uploaded);
             }
         }
 
-        $images = array_slice($images, 0, 5);
+        if (!empty($rejectedPhotos)) {
+            Helpers::flash('admin_error', 'Sebagian foto ditolak: ' . implode(', ', $rejectedPhotos) . '.');
+        }
+
+        $images = array_slice($images, 0, 10);
         if (empty($images)) {
             $images = [Helpers::svgPlaceholder($title)];
         }
 
         $payload = [
+            'company_id' => $companyId,
             'asset_code' => $assetCode,
             'title' => $title,
             'category' => $category,
             'description' => $description,
+            'specifications' => $specifications,
             'images' => $images,
             'open_bid' => $openBid,
             'bid_increment' => $bidIncrement,
@@ -163,7 +196,7 @@ class AdminController
 
     public function deleteAsset(): void
     {
-        Auth::requireAdmin();
+        Auth::requireRole(['super_admin', 'admin_aset']);
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid.');
             Helpers::redirect('/admin?tab=aset');
@@ -178,7 +211,7 @@ class AdminController
 
     public function closeAsset(): void
     {
-        Auth::requireAdmin();
+        Auth::requireRole(['super_admin', 'admin_aset']);
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid.');
             Helpers::redirect('/admin?tab=aset');
@@ -186,9 +219,9 @@ class AdminController
         $id = (int) ($_POST['id'] ?? 0);
         if ($id > 0) {
             AssetModel::closeAuction($id);
-            Helpers::flash('admin_success', 'Lelang aset berhasil ditutup secara manual.');
+            Helpers::flash('admin_success', 'Lelang aset ditutup dan email notifikasi otomatis dikirimkan ke pemenang & peserta.');
         }
-        $returnTab = in_array($_POST['return_tab'] ?? '', ['aset', 'monitoring', 'ringkasan', 'cms'], true)
+        $returnTab = in_array($_POST['return_tab'] ?? '', ['aset', 'monitoring', 'ringkasan', 'cms', 'finance'], true)
             ? $_POST['return_tab']
             : 'aset';
         Helpers::redirect('/admin?tab=' . $returnTab);
@@ -196,7 +229,7 @@ class AdminController
 
     public function voidBid(): void
     {
-        Auth::requireAdmin();
+        Auth::requireRole(['super_admin', 'admin_aset']);
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid.');
             Helpers::redirect('/admin?tab=monitoring');
@@ -211,7 +244,7 @@ class AdminController
 
     public function saveUser(): void
     {
-        Auth::requireAdmin();
+        $actor = Auth::requireRole(['super_admin', 'admin_aset']);
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid.');
             Helpers::redirect('/admin?tab=karyawan');
@@ -223,15 +256,21 @@ class AdminController
         $department = trim((string) ($_POST['department'] ?? ''));
         $email = trim((string) ($_POST['email'] ?? ''));
         $phone = trim((string) ($_POST['phone'] ?? ''));
-        $role = ((string) ($_POST['role'] ?? 'user')) === 'admin' ? 'admin' : 'user';
+        $rawRole = (string) ($_POST['role'] ?? 'user');
+        $role = in_array($rawRole, ['user', 'super_admin', 'admin_aset', 'admin_finance'], true) ? $rawRole : 'user';
         $password = (string) ($_POST['password'] ?? '');
+
+        if ($role === 'super_admin' && Auth::normalizedRole((string) $actor['role']) !== 'super_admin') {
+            Helpers::flash('admin_error', 'Hanya Super Admin yang dapat membuat atau mengubah akun Super Admin.');
+            Helpers::redirect('/admin?tab=karyawan');
+        }
 
         if ($nip === '' || $fullName === '' || $department === '') {
             Helpers::flash('admin_error', 'NIP, Nama Lengkap, dan Divisi wajib diisi.');
             Helpers::redirect('/admin?tab=karyawan');
         }
 
-        if ($id === 0 && $role === 'admin' && $password === '') {
+        if ($id === 0 && $role !== 'user' && $password === '') {
             Helpers::flash('admin_error', 'Password wajib diisi untuk akun Admin baru.');
             Helpers::redirect('/admin?tab=karyawan');
         }
@@ -262,7 +301,7 @@ class AdminController
 
     public function deleteUser(): void
     {
-        $admin = Auth::requireAdmin();
+        $admin = Auth::requireRole(['super_admin', 'admin_aset']);
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid.');
             Helpers::redirect('/admin?tab=karyawan');
@@ -283,7 +322,7 @@ class AdminController
 
     public function importUsersCsv(): void
     {
-        Auth::requireAdmin();
+        Auth::requireRole(['super_admin', 'admin_aset']);
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid.');
             Helpers::redirect('/admin?tab=karyawan');
@@ -332,6 +371,99 @@ class AdminController
         Helpers::redirect('/admin?tab=karyawan');
     }
 
+    public function saveCompanyBank(): void
+    {
+        Auth::requireRole(['super_admin', 'admin_finance']);
+        if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
+            Helpers::flash('admin_error', 'Token keamanan tidak valid.');
+            Helpers::redirect('/admin?tab=finance');
+        }
+
+        $id = (int) ($_POST['company_id'] ?? 0);
+        $bankName = trim((string) ($_POST['bank_name'] ?? ''));
+        $accountNumber = trim((string) ($_POST['account_number'] ?? ''));
+        $accountHolder = trim((string) ($_POST['account_holder'] ?? ''));
+
+        $company = CompanyModel::find($id);
+        if (!$company || $bankName === '' || $accountNumber === '' || $accountHolder === '') {
+            Helpers::flash('admin_error', 'Nama Bank, Nomor Rekening, dan Atas Nama wajib diisi.');
+            Helpers::redirect('/admin?tab=finance');
+        }
+
+        CompanyModel::updateBank($id, $bankName, $accountNumber, $accountHolder);
+        Helpers::flash('admin_success', "Rekening {$company['name']} berhasil diperbarui.");
+        Helpers::redirect('/admin?tab=finance');
+    }
+
+    public function verifyPayment(): void
+    {
+        $admin = Auth::requireRole(['super_admin', 'admin_aset', 'admin_finance']);
+        if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
+            Helpers::flash('admin_error', 'Token keamanan tidak valid.');
+            Helpers::redirect('/admin?tab=finance');
+        }
+
+        $paymentId = (int) ($_POST['payment_id'] ?? 0);
+        $assetId = (int) ($_POST['asset_id'] ?? 0);
+        $payerId = (int) ($_POST['user_id'] ?? 0);
+        $status = (string) ($_POST['status'] ?? '');
+
+        if ($paymentId <= 0 || !in_array($status, ['verified', 'rejected'], true)) {
+            Helpers::flash('admin_error', 'Data verifikasi pembayaran tidak valid.');
+            Helpers::redirect('/admin?tab=finance');
+        }
+
+        PaymentModel::verify($paymentId, (int) $admin['id'], $status);
+
+        if ($payerId > 0 && $assetId > 0) {
+            $asset = AssetModel::findByIdOrCode($assetId);
+            $payer = UserModel::findById($payerId);
+            $payment = PaymentModel::findByAsset($assetId);
+            $titleText = $asset ? $asset['title'] : 'Aset Lelang';
+            $amount = $payment ? (float) $payment['amount'] : ($asset ? (float) $asset['current_bid'] : 0.0);
+
+            if ($status === 'verified') {
+                if ($asset && $payer) {
+                    Mailer::sendPaymentVerifiedNotifications($asset, $payer, $amount, $admin);
+                } else {
+                    NotificationModel::create(
+                        $payerId,
+                        $assetId,
+                        'payment_verified',
+                        'Pembayaran Anda Sudah Diverifikasi',
+                        "Pembayaran Anda Sudah Diverifikasi untuk {$titleText}. Tim GA akan segera menghubungi Anda.",
+                        '/pembayaran/' . $assetId
+                    );
+                }
+            } else {
+                NotificationModel::create(
+                    $payerId,
+                    $assetId,
+                    'payment_rejected',
+                    'Bukti Pembayaran Perlu Diperbaiki',
+                    "Bukti pembayaran untuk {$titleText} ditolak. Silakan unggah ulang bukti transfer yang jelas.",
+                    '/pembayaran/' . $assetId
+                );
+            }
+        }
+
+        $msg = $status === 'verified'
+            ? 'Pembayaran berhasil diverifikasi sebagai LUNAS.'
+            : 'Bukti pembayaran ditandai ditolak agar pemenang dapat mengunggah ulang.';
+        Helpers::flash('admin_success', $msg);
+        Helpers::redirect('/admin?tab=finance');
+    }
+
+    public function markAdminNotificationsRead(): void
+    {
+        $admin = Auth::requireAdmin();
+        if (Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
+            NotificationModel::markAllRead((int) $admin['id']);
+        }
+        $returnTab = (string) ($_POST['return_tab'] ?? Auth::defaultAdminTab((string) $admin['role']));
+        Helpers::redirect('/admin?tab=' . urlencode($returnTab));
+    }
+
     public function exportReport(): void
     {
         Auth::requireAdmin();
@@ -340,6 +472,7 @@ class AdminController
 
         $headers = [
             'Kode Aset',
+            'Company',
             'Nama Barang',
             'Kategori',
             'Status Lelang',
@@ -352,6 +485,7 @@ class AdminController
             'Divisi',
             'Email',
             'WhatsApp',
+            'Status Pembayaran',
             'Waktu Buka',
             'Waktu Tutup',
         ];
@@ -364,8 +498,15 @@ class AdminController
                 'draft' => 'Draft',
                 default => 'Selesai',
             };
+            $payLabel = match ($a['payment_status'] ?? '') {
+                'verified' => 'Lunas (Terverifikasi)',
+                'pending_verification' => 'Menunggu Verifikasi',
+                'rejected' => 'Ditolak',
+                default => 'Belum Bayar',
+            };
             $rows[] = [
                 $a['asset_code'],
+                $a['company_name'] ?: '-',
                 $a['title'],
                 $a['category'],
                 $statusLabel,
@@ -378,6 +519,7 @@ class AdminController
                 $a['top_bidder_dept'] ?: '-',
                 $a['top_bidder_email'] ?: '-',
                 $a['top_bidder_phone'] ?: '-',
+                $payLabel,
                 $a['start_time'],
                 $a['end_time'],
             ];

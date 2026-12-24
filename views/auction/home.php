@@ -34,11 +34,24 @@ foreach ($assetsJson as $it) {
 }
 $ongoingCount = count($ongoingList);
 
-// Deals of the Day: soonest-ending ongoing auctions (fallback to all if none ongoing)
-$dealsPool = !empty($ongoingList) ? $ongoingList : $assetsJson;
-usort($dealsPool, fn($a, $b) => $a['remaining_seconds'] <=> $b['remaining_seconds']);
+// Hot Deals helper function: selects products with the highest bidder participation
+function getHotDealsPool(array $hotDealsFromDb, array $ongoingList, array $fallbackList, callable $serializer): array
+{
+    if (!empty($hotDealsFromDb)) {
+        return array_map($serializer, $hotDealsFromDb);
+    }
+    $pool = !empty($ongoingList) ? $ongoingList : $fallbackList;
+    usort($pool, function (array $a, array $b): int {
+        return ($b['unique_bidders'] <=> $a['unique_bidders'])
+            ?: ($b['total_bids'] <=> $a['total_bids'])
+            ?: ($a['remaining_seconds'] <=> $b['remaining_seconds']);
+    });
+    return $pool;
+}
+
+$dealsPool = getHotDealsPool($hotDeals ?? [], $ongoingList, $assetsJson, $serializeAuctionItem);
 $featuredDeal = $dealsPool[0] ?? null;
-$stackedDeals = array_slice($dealsPool, 1, 3);
+$stackedDeals = array_slice($dealsPool, 1, 2);
 
 $dealRem = $featuredDeal ? (int) $featuredDeal['remaining_seconds'] : 0;
 $dealDays = (int) floor($dealRem / 86400);
@@ -56,170 +69,15 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
 
   <main class="max-w-[1440px] mx-auto px-lg md:px-2xl lg:px-page-x pt-xl pb-2xl flex flex-col gap-xl">
 
-    <!-- Section 1: Bento Hero Row (Category Sidebar Card + Hero Banner, scaled cleanly to fill 1 laptop screen with Section 2) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch lg:min-h-[clamp(440px,calc(100vh-375px),680px)]">
-      <!-- Left Category Card (3 cols) -->
-      <aside class="lg:col-span-3 bg-surface-elevated border border-border-subtle rounded-lg p-xl flex flex-col justify-between gap-lg">
-        <div class="flex flex-col gap-md flex-1 justify-between">
-          <div class="flex items-center justify-between pb-sm border-b border-border-subtle">
-            <h2 class="font-title text-title-md text-on-surface uppercase">Kategori Aset</h2>
-            <span class="font-label text-label-sm text-cold-blue"><?= $totalCount ?> Aset</span>
-          </div>
-
-          <div class="flex flex-col divide-y divide-border-subtle flex-1 justify-evenly">
-            <button type="button" data-cat-filter="Semua" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
-              <span class="flex items-center gap-sm">
-                <span class="w-8 h-8 rounded-md bg-[#F3EFEC] text-[#6A5C56] flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">apps</span>
-                </span>
-                <span class="font-body text-body-md text-on-surface">Semua Aset Lelang</span>
-              </span>
-              <span class="px-sm py-xs rounded-full bg-[#F5F3F1] text-gray-caption font-label text-label-sm tabular-nums"><?= $totalCount ?></span>
-            </button>
-            <button type="button" data-cat-filter="Elektronik" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
-              <span class="flex items-center gap-sm">
-                <span class="w-8 h-8 rounded-md bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">laptop_mac</span>
-                </span>
-                <span class="font-body text-body-md text-on-surface">Elektronik &amp; Laptop</span>
-              </span>
-              <span class="px-sm py-xs rounded-full bg-[#F5F3F1] text-gray-caption font-label text-label-sm tabular-nums"><?= $categoryCounts['Elektronik'] ?></span>
-            </button>
-            <button type="button" data-cat-filter="Furnitur" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
-              <span class="flex items-center gap-sm">
-                <span class="w-8 h-8 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">chair</span>
-                </span>
-                <span class="font-body text-body-md text-on-surface">Furnitur Kantor</span>
-              </span>
-              <span class="px-sm py-xs rounded-full bg-[#F5F3F1] text-gray-caption font-label text-label-sm tabular-nums"><?= $categoryCounts['Furnitur'] ?></span>
-            </button>
-            <button type="button" data-cat-filter="Perangkat Kerja" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
-              <span class="flex items-center gap-sm">
-                <span class="w-8 h-8 rounded-md bg-[#F3EFEC] text-[#6A5C56] flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">desktop_windows</span>
-                </span>
-                <span class="font-body text-body-md text-on-surface">Perangkat Kerja</span>
-              </span>
-              <span class="px-sm py-xs rounded-full bg-[#F5F3F1] text-gray-caption font-label text-label-sm tabular-nums"><?= $categoryCounts['Perangkat Kerja'] ?></span>
-            </button>
-            <button type="button" data-cat-filter="Aksesoris" class="cat-quick-btn py-md lg:py-lg flex items-center justify-between text-left hover:text-[#6A5C56] transition-colors">
-              <span class="flex items-center gap-sm">
-                <span class="w-8 h-8 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">keyboard</span>
-                </span>
-                <span class="font-body text-body-md text-on-surface">Aksesoris Studio</span>
-              </span>
-              <span class="px-sm py-xs rounded-full bg-[#F5F3F1] text-gray-caption font-label text-label-sm tabular-nums"><?= $categoryCounts['Aksesoris'] ?></span>
-            </button>
-          </div>
-        </div>
-
-        <a href="<?= Helpers::e(Helpers::baseUrl('/katalog')) ?>" class="w-full inline-flex items-center justify-center gap-xs px-md py-md rounded bg-ink border border-border-subtle font-label text-label-md text-on-ink hover:bg-cold-blue transition-colors">
-          <span>Jelajahi Semua Katalog →</span>
-        </a>
-      </aside>
-
-      <!-- Right Hero Banner (9 cols) -->
-      <div class="lg:col-span-9 relative rounded-lg overflow-hidden bg-deep-blue min-h-[380px] lg:h-full flex items-center">
-        <img
-          src="<?= Helpers::e($heroImg) ?>"
-          onerror="this.onerror=null;this.src='<?= Helpers::e(Helpers::svgPlaceholder('MAKA Studio')) ?>'"
-          alt="Interior studio arsitektural MAKA"
-          class="absolute inset-0 w-full h-full object-cover"
-        >
-        <div class="absolute inset-0 bg-[#1B1E28]/70" aria-hidden="true"></div>
-        <div class="relative z-10 p-2xl lg:p-3xl max-w-4xl flex flex-col items-start gap-lg">
-          <?php
-            $rawHeroTitle = mb_strtoupper(trim((string) $settings['hero_title']));
-            $formattedHeroTitle = preg_replace(
-                '/^(MILIKI ASET TERBAIK PERUSAHAAN)\s+(DENGAN PENAWARAN TRANSPARAN\.?)$/u',
-                "$1<br class=\"hidden sm:block\"> $2",
-                Helpers::e($rawHeroTitle)
-            );
-          ?>
-          <h1 class="font-display text-[28px] leading-[34px] lg:text-[42px] lg:leading-[48px] tracking-tight uppercase text-white">
-            <?= $formattedHeroTitle ?>
-          </h1>
-          <p class="font-body text-body-lg text-slate-200 max-w-2xl">
-            <?= Helpers::e($settings['hero_announcement'] ?: 'Kurasi perangkat kerja, elektronik, dan furnitur ergonomis eks studio untuk karyawan aktif MAKA.') ?>
-          </p>
-          <div class="flex flex-wrap items-center gap-md">
-            <a href="#deals" class="inline-flex items-center gap-sm px-2xl py-md rounded bg-[#16A34A] text-white hover:bg-[#15803D] transition-colors">
-              <span class="font-label text-label-lg">Mulai Menawar →</span>
-            </a>
-            <a href="#aturan" class="inline-flex items-center px-xl py-md rounded border border-white/45 text-white hover:bg-white/15 transition-colors">
-              <span class="font-label text-label-lg">Baca Aturan Lelang</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 2: Divisi Terverifikasi & Kategori Populer (2-Card Strip) -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-lg">
-      <!-- Divisi Berpartisipasi -->
-      <div class="bg-surface-elevated border border-border-subtle rounded-lg p-xl flex flex-col gap-lg">
-        <div class="flex items-center justify-between">
-          <h2 class="font-title text-title-md text-on-surface uppercase">Divisi Terverifikasi</h2>
-          <span class="font-label text-label-sm text-gray-caption"><?= $uniqueBiddersStat ?>+ Penawar Aktif</span>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-sm">
-          <div class="px-md py-sm rounded bg-[#F5F3F1] border border-border-subtle text-center font-label text-label-md text-on-surface hover:border-[#6A5C56] transition-colors">Engineering</div>
-          <div class="px-md py-sm rounded bg-[#F5F3F1] border border-border-subtle text-center font-label text-label-md text-on-surface hover:border-[#6A5C56] transition-colors">Product</div>
-          <div class="px-md py-sm rounded bg-[#F5F3F1] border border-border-subtle text-center font-label text-label-md text-on-surface hover:border-[#6A5C56] transition-colors">Finance</div>
-          <div class="px-md py-sm rounded bg-[#F5F3F1] border border-border-subtle text-center font-label text-label-md text-on-surface hover:border-[#6A5C56] transition-colors">Design</div>
-          <div class="px-md py-sm rounded bg-[#F5F3F1] border border-border-subtle text-center font-label text-label-md text-on-surface hover:border-[#6A5C56] transition-colors">Operations</div>
-          <div class="px-md py-sm rounded bg-[#F5F3F1] border border-border-subtle text-center font-label text-label-md text-on-surface hover:border-[#6A5C56] transition-colors">Marketing</div>
-          <div class="px-md py-sm rounded bg-[#F5F3F1] border border-border-subtle text-center font-label text-label-md text-on-surface hover:border-[#6A5C56] transition-colors">People</div>
-          <div class="px-md py-sm rounded bg-[#F5F3F1] border border-border-subtle text-center font-label text-label-md text-on-surface hover:border-[#6A5C56] transition-colors">IT &amp; GA</div>
-        </div>
-      </div>
-
-      <!-- Top Categories Strip -->
-      <div class="bg-surface-elevated border border-border-subtle rounded-lg p-xl flex flex-col gap-lg">
-        <div class="flex items-center justify-between">
-          <h2 class="font-title text-title-md text-on-surface uppercase">Kategori Populer</h2>
-          <a href="<?= Helpers::e(Helpers::baseUrl('/katalog')) ?>" class="font-label text-label-sm text-cold-blue hover:underline">Lihat Semua →</a>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-md">
-          <a href="<?= Helpers::e(Helpers::baseUrl('/katalog?cat=Elektronik')) ?>" class="flex flex-col items-center gap-xs group p-xs rounded-lg bg-[#F5F3F1] border border-border-subtle hover:border-[#6A5C56] transition-colors">
-            <div class="w-full h-20 rounded bg-white overflow-hidden">
-              <img src="<?= Helpers::e(Helpers::baseUrl('/uploads/assets/item_macbook_pro.jpg')) ?>" alt="Laptop" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-            </div>
-            <span class="font-label text-label-md text-on-surface">Laptop</span>
-          </a>
-          <a href="<?= Helpers::e(Helpers::baseUrl('/katalog?cat=Perangkat+Kerja')) ?>" class="flex flex-col items-center gap-xs group p-xs rounded-lg bg-[#F5F3F1] border border-border-subtle hover:border-[#6A5C56] transition-colors">
-            <div class="w-full h-20 rounded bg-white overflow-hidden">
-              <img src="<?= Helpers::e(Helpers::baseUrl('/uploads/assets/item_dell_ultrasharp.jpg')) ?>" alt="Monitor 4K" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-            </div>
-            <span class="font-label text-label-md text-on-surface">Monitor</span>
-          </a>
-          <a href="<?= Helpers::e(Helpers::baseUrl('/katalog?cat=Furnitur')) ?>" class="flex flex-col items-center gap-xs group p-xs rounded-lg bg-[#F5F3F1] border border-border-subtle hover:border-[#6A5C56] transition-colors">
-            <div class="w-full h-20 rounded bg-white overflow-hidden">
-              <img src="<?= Helpers::e(Helpers::baseUrl('/uploads/assets/item_herman_miller.jpg')) ?>" alt="Kursi Ergonomis" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-            </div>
-            <span class="font-label text-label-md text-on-surface">Kursi Kerja</span>
-          </a>
-          <a href="<?= Helpers::e(Helpers::baseUrl('/katalog?cat=Aksesoris')) ?>" class="flex flex-col items-center gap-xs group p-xs rounded-lg bg-[#F5F3F1] border border-border-subtle hover:border-[#6A5C56] transition-colors">
-            <div class="w-full h-20 rounded bg-white overflow-hidden">
-              <img src="<?= Helpers::e(Helpers::baseUrl('/uploads/assets/item_keychron_q1.jpg')) ?>" alt="Aksesoris" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-            </div>
-            <span class="font-label text-label-md text-on-surface">Aksesoris</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 3: Lelang Segera Berakhir ("Deals of the Day" Showcase + 3 Stacked Cards) -->
+    <!-- Section 1: Hot Deals Penawaran Lelang (Top 1 Showcase + 2 Detailed Hot Cards) -->
     <?php if ($featuredDeal): ?>
       <section id="deals" class="bg-[#F5F3F1] border border-border-subtle rounded-lg p-xl grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
-        <!-- Left Featured Deal Card (8 cols) -->
-        <div class="lg:col-span-8 bg-white border border-border-subtle rounded-lg overflow-hidden flex flex-col">
+        <!-- Left Featured Deal Card (7 cols) -->
+        <div class="lg:col-span-7 bg-white border border-border-subtle rounded-lg overflow-hidden flex flex-col">
           <div class="bg-white border-b border-border-subtle px-xl py-md flex items-center justify-between gap-md flex-wrap">
-            <div class="flex items-center gap-md">
-              <h2 class="font-title text-title-md uppercase text-on-surface">Lelang Segera Berakhir</h2>
-              <span class="px-md py-xs rounded-full bg-[#EF4444] text-white font-label text-label-sm">HOT DEALS</span>
+            <div class="flex items-center gap-md flex-wrap">
+              <h1 class="font-title text-title-md uppercase text-on-surface">Hot Deals Penawaran Lelang</h1>
+              <span class="px-md py-xs rounded-full bg-[#EF4444] text-white font-label text-label-sm">HOT DEALS • PALING RAMAI</span>
             </div>
             <a href="<?= Helpers::e($featuredDeal['url']) ?>" class="font-label text-label-sm text-[#6A5C56] hover:underline">
               Buka Dashboard Lelang →
@@ -307,41 +165,71 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
           </div>
         </div>
 
-        <!-- Right 3 Stacked Promo/Hot Cards (4 cols) -->
-        <div class="lg:col-span-4 flex flex-col gap-md">
-          <?php
-            $stackSolidOverlays = [
-              'bg-[#1B1E28]/75',
-              'bg-[#6A5C56]/80',
-              'bg-[#C25E44]/80',
-            ];
-          ?>
+        <!-- Right 2 Detailed Hot Deal Cards (5 cols, same detail structure as Top 1) -->
+        <div class="lg:col-span-5 flex flex-col gap-md">
           <?php foreach ($stackedDeals as $sIdx => $deal): ?>
             <?php
               $sRem = (int) $deal['remaining_seconds'];
               $sD = (int) floor($sRem / 86400);
               $sH = (int) floor(($sRem % 86400) / 3600);
               $sM = (int) floor(($sRem % 3600) / 60);
-              $sLabel = $sD > 0 ? "{$sD}h " . str_pad((string)$sH, 2, '0', STR_PAD_LEFT) . "j lagi" : str_pad((string)$sH, 2, '0', STR_PAD_LEFT) . "j " . str_pad((string)$sM, 2, '0', STR_PAD_LEFT) . "m lagi";
-              $badgeCls = $deal['is_urgent'] ? 'bg-[#EF4444] text-white' : 'bg-white text-[#111827]';
-              $overlayCls = $stackSolidOverlays[$sIdx % count($stackSolidOverlays)];
+              $sLabel = $sD > 0
+                  ? "{$sD}h " . str_pad((string) $sH, 2, '0', STR_PAD_LEFT) . "j lagi"
+                  : str_pad((string) $sH, 2, '0', STR_PAD_LEFT) . "j " . str_pad((string) $sM, 2, '0', STR_PAD_LEFT) . "m lagi";
+              $badgeCls = $deal['is_urgent'] ? 'bg-[#EF4444] text-white' : 'bg-[#1B1E28] text-white';
             ?>
-            <a href="<?= Helpers::e($deal['url']) ?>" class="relative flex-1 min-h-[120px] rounded-lg overflow-hidden bg-[#1B1E28] group">
-              <img
-                src="<?= Helpers::e($deal['image']) ?>"
-                onerror="this.onerror=null;this.src='<?= Helpers::e($deal['fallback']) ?>'"
-                alt="<?= Helpers::e($deal['title']) ?>"
-                class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform"
-              >
-              <div class="absolute inset-0 <?= $overlayCls ?>" aria-hidden="true"></div>
-              <div class="relative z-10 p-lg h-full flex flex-col justify-between">
-                <span class="self-start px-sm py-xs rounded-full <?= $badgeCls ?> font-label text-label-sm tabular-nums"><?= Helpers::e($sLabel) ?></span>
-                <div>
-                  <h3 class="font-title text-title-md text-white line-clamp-1"><?= Helpers::e($deal['title']) ?></h3>
-                  <p class="font-label text-label-md text-white/90 tabular-nums">Bid Tertinggi: <?= Helpers::e(Helpers::formatRupiah($deal['current_bid'])) ?></p>
+            <article class="flex-1 bg-white border border-border-subtle rounded-lg p-lg grid grid-cols-1 sm:grid-cols-12 gap-md items-center hover:border-[#6A5C56] transition-colors">
+              <div class="sm:col-span-4 flex flex-col gap-xs">
+                <div class="relative aspect-square rounded-md overflow-hidden bg-white border border-border-subtle">
+                  <img
+                    src="<?= Helpers::e($deal['image']) ?>"
+                    onerror="this.onerror=null;this.src='<?= Helpers::e($deal['fallback']) ?>'"
+                    alt="<?= Helpers::e($deal['title']) ?>"
+                    class="w-full h-full object-cover"
+                  >
+                  <span class="absolute top-xs left-xs px-sm py-0.5 rounded-full bg-[#6A5C56] text-white font-label text-[11px]">
+                    <?= (int) $deal['unique_bidders'] ?> Penawar
+                  </span>
                 </div>
               </div>
-            </a>
+
+              <div class="sm:col-span-8 flex flex-col gap-xs min-w-0">
+                <div class="flex items-center justify-between gap-xs flex-wrap">
+                  <span class="px-sm py-0.5 rounded-full bg-[#EF4444]/10 text-[#EF4444] font-label text-[11px]">
+                    TOP <?= $sIdx + 2 ?> • <?= Helpers::e($deal['category']) ?>
+                  </span>
+                  <span class="px-sm py-0.5 rounded-full <?= $badgeCls ?> font-label text-[11px] tabular-nums" data-card-cd="<?= (int) $deal['id'] ?>">
+                    <?= Helpers::e($sLabel) ?>
+                  </span>
+                </div>
+
+                <h3 class="font-title text-title-md text-on-surface line-clamp-1">
+                  <?= Helpers::e($deal['title']) ?>
+                </h3>
+                <p class="font-body text-[12px] text-gray-caption line-clamp-2 leading-snug">
+                  <?= Helpers::e($deal['description']) ?>
+                </p>
+
+                <div class="flex items-baseline gap-sm pt-xs border-t border-border-subtle flex-wrap">
+                  <span class="font-title text-title-lg text-[#EF4444] tabular-nums"><?= Helpers::e(Helpers::formatRupiah($deal['current_bid'])) ?></span>
+                  <span class="font-body text-[12px] text-gray-caption line-through tabular-nums">Open: <?= Helpers::e(Helpers::formatRupiah($deal['open_bid'])) ?></span>
+                  <span class="px-sm py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] font-label text-[11px] tabular-nums"><?= Helpers::e($deal['increment_label']) ?></span>
+                </div>
+
+                <div class="flex flex-col gap-0.5 bg-[#F5F3F1] border border-border-subtle rounded px-sm py-xs text-[11px]">
+                  <span class="font-label text-on-surface truncate">Pemimpin: <?= Helpers::e($deal['top_bidder']) ?></span>
+                  <div class="flex flex-wrap items-center gap-xs font-label tabular-nums">
+                    <span class="text-[#16A34A]"><?= Helpers::e($deal['open_date']) ?></span>
+                    <span class="text-border-strong">•</span>
+                    <span class="text-[#DC2626]"><?= Helpers::e($deal['close_date']) ?></span>
+                  </div>
+                </div>
+
+                <a href="<?= Helpers::e($deal['url']) ?>" class="mt-xs w-full inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-ink text-on-ink hover:bg-cold-blue hover:text-on-cold-blue font-label text-label-sm transition-colors">
+                  <span>Masuk Dashboard Lelang →</span>
+                </a>
+              </div>
+            </article>
           <?php endforeach; ?>
         </div>
       </section>
@@ -354,7 +242,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
         <div class="flex flex-col gap-xs">
           <span class="font-label text-label-sm uppercase tracking-wider text-stone-300">PERIODE LELANG AKTIF</span>
           <h2 class="font-headline text-headline-md text-white">
-            Semua aset telah melalui factory reset &amp; uji kelayakan tim IT Operations.
+            Semua aset telah melalui factory reset &amp; uji kelayakan tim GA.
           </h2>
         </div>
         <a href="<?= Helpers::e(Helpers::baseUrl('/katalog')) ?>" class="px-xl py-md rounded bg-white text-[#111827] hover:bg-[#6A5C56] hover:text-white font-label text-label-lg whitespace-nowrap transition-colors">
@@ -487,8 +375,8 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
             <span class="w-9 h-9 rounded-md bg-white/15 text-white flex items-center justify-center mb-xs">
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>
             </span>
-            <h3 class="font-title text-title-md text-white">Serah Terima GA/IT</h3>
-            <p class="font-body text-body-md text-amber-50">Pemenang dihubungi tim GA/IT maksimal 1x24 jam setelah waktu lelang ditutup.</p>
+            <h3 class="font-title text-title-md text-white">Serah Terima GA</h3>
+            <p class="font-body text-body-md text-amber-50">Pemenang dihubungi tim GA maksimal 1x24 jam setelah waktu lelang ditutup.</p>
           </div>
         </div>
       </div>
@@ -529,7 +417,7 @@ require __DIR__ . '/../partials/bid_cart_drawer.php';
         filtered.sort((a, b) => (b.unique_bidders - a.unique_bidders) || (b.total_bids - a.total_bids));
       }
 
-      const visibleItems = filtered.slice(0, 8);
+      const visibleItems = filtered.slice(0, 12);
       const grid = document.getElementById("catalog-grid");
       const empty = document.getElementById("catalog-empty");
       document.getElementById("catalog-count").textContent = `Menampilkan ${visibleItems.length} dari ${filtered.length} aset`;

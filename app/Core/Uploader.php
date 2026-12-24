@@ -41,25 +41,48 @@ class Uploader
         return 'uploads/' . $safeSub . '/' . $filename;
     }
 
-    public static function saveMultipleImages(array $filesField, string $subDir = 'assets', int $maxCount = 5): array
+    public static function saveMultipleImages(array $filesField, string $subDir = 'assets', int $maxCount = 10, array &$rejected = []): array
     {
         $saved = [];
+        $rejected = [];
         if (!isset($filesField['name']) || !is_array($filesField['name'])) {
             return $saved;
         }
 
+        $config = require __DIR__ . '/../../config/app.php';
+        $maxSize = (int) $config['upload']['max_size'];
+        $allowedMime = $config['upload']['allowed_mime'];
+
         $count = count($filesField['name']);
         for ($i = 0; $i < $count && count($saved) < $maxCount; $i++) {
+            $name = (string) ($filesField['name'][$i] ?? '');
+            $err = (int) ($filesField['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+            $size = (int) ($filesField['size'][$i] ?? 0);
+            if ($err === UPLOAD_ERR_NO_FILE && $name === '') {
+                continue;
+            }
+            if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE || $size > $maxSize) {
+                $rejected[] = ($name !== '' ? $name : 'Foto #' . ($i + 1)) . ' melebihi batas maksimal 3MB';
+                continue;
+            }
             $single = [
-                'name' => $filesField['name'][$i] ?? '',
+                'name' => $name,
                 'type' => $filesField['type'][$i] ?? '',
                 'tmp_name' => $filesField['tmp_name'][$i] ?? '',
-                'error' => $filesField['error'][$i] ?? UPLOAD_ERR_NO_FILE,
-                'size' => $filesField['size'][$i] ?? 0,
+                'error' => $err,
+                'size' => $size,
             ];
             $path = self::saveImage($single, $subDir);
             if ($path !== null) {
                 $saved[] = $path;
+            } else {
+                $finfo = is_file($single['tmp_name']) ? new \finfo(FILEINFO_MIME_TYPE) : null;
+                $mime = $finfo ? $finfo->file($single['tmp_name']) : '';
+                if (!isset($allowedMime[$mime])) {
+                    $rejected[] = ($name !== '' ? $name : 'Foto #' . ($i + 1)) . ' format tidak valid (gunakan JPG/PNG/WebP)';
+                } else {
+                    $rejected[] = ($name !== '' ? $name : 'Foto #' . ($i + 1)) . ' gagal diunggah';
+                }
             }
         }
         return $saved;

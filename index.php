@@ -106,10 +106,42 @@ if ($path === '/api/bids' && $method === 'POST') {
     (new AuctionController())->placeBidApi();
     exit;
 }
+if ($path === '/api/accept-rules' && $method === 'POST') {
+    (new AuctionController())->acceptRulesApi();
+    exit;
+}
+if ($path === '/api/notifications' && $method === 'GET') {
+    (new AuctionController())->notificationsApi();
+    exit;
+}
+if ($path === '/api/notifications/read' && $method === 'POST') {
+    (new AuctionController())->markNotificationsReadApi();
+    exit;
+}
+if (preg_match('#^/pembayaran/([^/]+)$#', $path, $matches) && $method === 'GET') {
+    (new AuctionController())->paymentPage(urldecode($matches[1]));
+    exit;
+}
+if (preg_match('#^/pembayaran/([^/]+)/upload$#', $path, $matches) && $method === 'POST') {
+    (new AuctionController())->uploadPaymentProof(urldecode($matches[1]));
+    exit;
+}
 
 // Admin Routes
 if ($path === '/admin' && $method === 'GET') {
     (new AdminController())->index();
+    exit;
+}
+if ($path === '/admin/finance/company/save' && $method === 'POST') {
+    (new AdminController())->saveCompanyBank();
+    exit;
+}
+if ($path === '/admin/finance/payment/verify' && $method === 'POST') {
+    (new AdminController())->verifyPayment();
+    exit;
+}
+if ($path === '/admin/notifications/read' && $method === 'POST') {
+    (new AdminController())->markAdminNotificationsRead();
     exit;
 }
 if ($path === '/admin/cms' && $method === 'POST') {
