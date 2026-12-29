@@ -28,7 +28,9 @@ class Mailer
         $deliveryStatus = 'logged';
         $errorMessage = null;
 
-        if ($toEmail !== '' && filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+        if (!($mail['enabled'] ?? true)) {
+            $deliveryStatus = 'disabled';
+        } elseif ($toEmail !== '' && filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
             if (!empty($mail['host'])) {
                 try {
                     self::sendViaSmtp($mail, $fromEmail, $fromName, $toEmail, $toName, $subject, $htmlBody);
@@ -163,7 +165,8 @@ class Mailer
         }
 
         $config = require __DIR__ . '/../../config/app.php';
-        $gaEmail = $config['mail']['ga_notify_email'] ?? 'support@maka.id';
+        $gaExtra = (string) ($config['mail']['ga_notify_email'] ?? '');
+        $gaRecipients = self::resolveRoleRecipients(['admin_aset'], $gaExtra, 'Tim GA MAKA');
         $companyName = $asset['company_name'] ?: 'PT Makna Angan Karya Andanu';
         $bankName = $asset['bank_name'] ?: 'BCA';
         $accountNumber = $asset['account_number'] ?: '-';
@@ -220,7 +223,7 @@ class Mailer
                 Helpers::absoluteUrl('/admin?tab=finance'),
                 $deadline
             );
-            self::send($gaEmail, 'Tim GA MAKA', $gaSubject, $gaHtml, 'ga_winner_alert', $assetId, (int) $winner['user_id']);
+            self::sendToRecipients($gaRecipients, $gaSubject, $gaHtml, 'ga_winner_alert', $assetId);
 
             NotificationModel::notifyRoles(
                 ['super_admin', 'admin_aset'],
@@ -357,7 +360,8 @@ class Mailer
         }
 
         $config = require __DIR__ . '/../../config/app.php';
-        $gaEmail = $config['mail']['ga_notify_email'] ?? 'support@maka.id';
+        $gaExtra = (string) ($config['mail']['ga_notify_email'] ?? '');
+        $gaRecipients = self::resolveRoleRecipients(['admin_aset'], $gaExtra, 'Tim GA MAKA');
         $companyName = $asset['company_name'] ?: 'PT Makna Angan Karya Andanu';
         $bankName = $asset['bank_name'] ?: 'BCA';
         $accountNumber = $asset['account_number'] ?: '-';
@@ -458,7 +462,7 @@ class Mailer
                 Helpers::absoluteUrl('/admin?tab=finance'),
                 $deadline
             );
-            self::send($gaEmail, 'Tim GA MAKA', $gaSubject, $gaHtml, 'ga_winner_alert', $assetId, (int) $nextWinner['user_id']);
+            self::sendToRecipients($gaRecipients, $gaSubject, $gaHtml, 'ga_winner_alert', $assetId);
 
             NotificationModel::notifyRoles(
                 ['super_admin', 'admin_aset'],
@@ -487,7 +491,8 @@ class Mailer
     public static function sendPaymentUploadedAlertToFinance(array $asset, array $winner, float $amount): void
     {
         $config = require __DIR__ . '/../../config/app.php';
-        $financeEmail = $config['mail']['finance_notify_email'] ?? 'rauliaromadhon@gmail.com';
+        $financeExtra = (string) ($config['mail']['finance_notify_email'] ?? '');
+        $financeRecipients = self::resolveRoleRecipients(['admin_finance'], $financeExtra, 'Tim Finance MAKA');
         $amountFmt = Helpers::formatRupiah($amount);
         $reviewUrl = Helpers::absoluteUrl('/admin?tab=finance');
         $companyName = $asset['company_name'] ?: 'PT Makna Angan Karya Andanu';
@@ -511,7 +516,7 @@ class Mailer
             'ctaUrl' => $reviewUrl,
         ]);
 
-        self::send($financeEmail, 'Tim Finance MAKA', $subject, $html, 'finance_payment_alert', (int) $asset['id'], (int) $winner['id']);
+        self::sendToRecipients($financeRecipients, $subject, $html, 'finance_payment_alert', (int) $asset['id']);
 
         NotificationModel::notifyRoles(
             ['admin_finance', 'super_admin', 'admin_aset'],
@@ -535,7 +540,8 @@ class Mailer
     public static function sendPaymentVerifiedNotifications(array $asset, array $payer, float $amount, ?array $verifier = null): void
     {
         $config = require __DIR__ . '/../../config/app.php';
-        $gaEmail = $config['mail']['ga_notify_email'] ?? 'support@maka.id';
+        $gaExtra = (string) ($config['mail']['ga_notify_email'] ?? '');
+        $gaRecipients = self::resolveRoleRecipients(['admin_aset'], $gaExtra, 'Tim GA MAKA');
         $amountFmt = Helpers::formatRupiah($amount);
         $assetId = (int) $asset['id'];
         $payerId = (int) $payer['id'];
@@ -600,7 +606,91 @@ class Mailer
             'ctaLabel' => 'Buka Panel Admin',
             'ctaUrl' => $adminUrl,
         ]);
-        self::send($gaEmail, 'Tim GA MAKA', $gaSubject, $gaHtml, 'ga_payment_verified', $assetId, $payerId);
+        self::sendToRecipients($gaRecipients, $gaSubject, $gaHtml, 'ga_payment_verified', $assetId);
+    }
+
+    /**
+     * Resolve email recipients dynamically from Database Karyawan (`users`) by role,
+     * plus an optional extra/group address from .env (deduplicated).
+     *
+     * @return array<int, array{user_id: ?int, name: string, email: string}>
+     */
+    private static function resolveRoleRecipients(array $roles, string $optionalExtraEmail = '', string $extraName = 'Tim MAKA'): array
+    {
+        $recipients = [];
+        $seen = [];
+
+        $addRecipient = static function (?int $userId, string $name, string $email) use (&$recipients, &$seen): void {
+            $cleanEmail = trim($email);
+            if ($cleanEmail === '' || !filter_var($cleanEmail, FILTER_VALIDATE_EMAIL)) {
+                return;
+            }
+            $key = strtolower($cleanEmail);
+            if (isset($seen[$key])) {
+                return;
+            }
+            $seen[$key] = true;
+            $recipients[] = [
+                'user_id' => $userId,
+                'name' => trim($name) !== '' ? trim($name) : $cleanEmail,
+                'email' => $cleanEmail,
+            ];
+        };
+
+        try {
+            if (!empty($roles)) {
+                $pdo = Database::getConnection();
+                $placeholders = implode(', ', array_fill(0, count($roles), '?'));
+                $stmt = $pdo->prepare(
+                    "SELECT id, full_name, email FROM users WHERE role IN ({$placeholders}) AND email IS NOT NULL AND email <> ''"
+                );
+                $stmt->execute(array_values($roles));
+                foreach ($stmt->fetchAll() as $row) {
+                    $addRecipient((int) $row['id'], (string) ($row['full_name'] ?? ''), (string) ($row['email'] ?? ''));
+                }
+
+                // Fallback to super_admin only if no admin_aset users exist with an email
+                if (empty($recipients) && in_array('admin_aset', $roles, true)) {
+                    $fallback = $pdo->query(
+                        "SELECT id, full_name, email FROM users WHERE role = 'super_admin' AND email IS NOT NULL AND email <> ''"
+                    );
+                    foreach ($fallback->fetchAll() as $row) {
+                        $addRecipient((int) $row['id'], (string) ($row['full_name'] ?? ''), (string) ($row['email'] ?? ''));
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Fall back cleanly to optional configured email below
+        }
+
+        if ($optionalExtraEmail !== '') {
+            $addRecipient(null, $extraName, $optionalExtraEmail);
+        }
+
+        return $recipients;
+    }
+
+    /**
+     * @param array<int, array{user_id: ?int, name: string, email: string}> $recipients
+     */
+    private static function sendToRecipients(
+        array $recipients,
+        string $subject,
+        string $htmlBody,
+        string $emailType,
+        ?int $assetId = null
+    ): void {
+        foreach ($recipients as $r) {
+            self::send(
+                $r['email'],
+                $r['name'],
+                $subject,
+                $htmlBody,
+                $emailType,
+                $assetId,
+                $r['user_id']
+            );
+        }
     }
 
     /**

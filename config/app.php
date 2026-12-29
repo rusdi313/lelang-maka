@@ -57,6 +57,7 @@ return [
         'charset' => 'utf8mb4',
     ],
     'mail' => [
+        'enabled' => filter_var($env('MAIL_ENABLED', 'true'), FILTER_VALIDATE_BOOLEAN),
         'host' => $env('MAIL_HOST', '') ?? '',
         'port' => (int) ($env('MAIL_PORT', '587') ?: 587),
         'encryption' => strtolower((string) ($env('MAIL_ENCRYPTION', 'tls') ?: 'tls')),
@@ -64,8 +65,8 @@ return [
         'password' => $env('MAIL_PASSWORD', '') ?? '',
         'from_address' => $env('MAIL_FROM_ADDRESS', 'noreply@lelang.maka.id') ?: 'noreply@lelang.maka.id',
         'from_name' => $env('MAIL_FROM_NAME', 'LELANG MAKA') ?: 'LELANG MAKA',
-        'ga_notify_email' => $env('MAIL_GA_NOTIFY', 'support@maka.id') ?: 'support@maka.id',
-        'finance_notify_email' => $env('MAIL_FINANCE_NOTIFY', 'rauliaromadhon@gmail.com') ?: 'rauliaromadhon@gmail.com',
+        'ga_notify_email' => trim((string) ($env('MAIL_GA_NOTIFY', '') ?? '')),
+        'finance_notify_email' => trim((string) ($env('MAIL_FINANCE_NOTIFY', '') ?? '')),
     ],
     'upload' => [
         'max_size' => 3 * 1024 * 1024, // 3 MB per image
