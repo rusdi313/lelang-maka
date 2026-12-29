@@ -62,29 +62,19 @@ class AuthController
             Helpers::redirect('/admin');
         }
 
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-        $rate = Auth::checkAdminRateLimit($ip);
         $settings = SettingModel::all();
 
         View::render('auth/admin_login', [
             'settings' => $settings,
             'error' => Helpers::flash('admin_error'),
             'oldIdentifier' => Helpers::flash('old_admin_id') ?? '',
-            'rateBlocked' => $rate['blocked'],
-            'retryAfter' => $rate['retry_after'],
+            'rateBlocked' => false,
+            'retryAfter' => 0,
         ]);
     }
 
     public function handleAdminLogin(): void
     {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-        $rate = Auth::checkAdminRateLimit($ip);
-        if ($rate['blocked']) {
-            $mins = (int) ceil($rate['retry_after'] / 60);
-            Helpers::flash('admin_error', "Terlalu banyak percobaan login gagal. Coba lagi dalam {$mins} menit.");
-            Helpers::redirect('/admin/login');
-        }
-
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid. Silakan muat ulang halaman.');
             Helpers::redirect('/admin/login');
@@ -102,19 +92,18 @@ class AuthController
         $admin = UserModel::findAdminByIdentifier($identifier);
         $hash = $admin['pin_hash'] ?? '';
 
-        if (!$admin || $hash === '' || !password_verify($password, $hash)) {
-            Auth::recordAdminFailedAttempt($ip);
-            $updatedRate = Auth::checkAdminRateLimit($ip);
+        if ($admin && $hash === '') {
             Helpers::flash('old_admin_id', $identifier);
-            if ($updatedRate['blocked']) {
-                Helpers::flash('admin_error', 'Batas 5 kali percobaan gagal tercapai. Akun dikunci sementara selama 15 menit.');
-            } else {
-                Helpers::flash('admin_error', "Kredensial Admin salah. Sisa percobaan: {$updatedRate['remaining']} kali.");
-            }
+            Helpers::flash('admin_error', 'Akun Admin ini belum memiliki password. Minta Super Admin mengisi Password Admin lewat menu Edit Karyawan.');
             Helpers::redirect('/admin/login');
         }
 
-        Auth::clearAdminRateLimit($ip);
+        if (!$admin || !password_verify($password, $hash)) {
+            Helpers::flash('old_admin_id', $identifier);
+            Helpers::flash('admin_error', 'Kredensial Admin salah. Periksa kembali NIP/Email dan Password Anda.');
+            Helpers::redirect('/admin/login');
+        }
+
         Auth::loginUser($admin);
         Helpers::redirect('/admin?tab=' . Auth::defaultAdminTab((string) $admin['role']));
     }

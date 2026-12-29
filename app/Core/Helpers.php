@@ -13,7 +13,7 @@ class Helpers
     public static function baseUrl(string $path = ''): string
     {
         $baseDir = '';
-        if (PHP_SAPI !== 'cli-server') {
+        if (PHP_SAPI !== 'cli-server' && PHP_SAPI !== 'cli') {
             $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
             $baseDir = rtrim(dirname($scriptName), '/');
             if ($baseDir === '.' || $baseDir === '/') {
@@ -26,17 +26,26 @@ class Helpers
 
     public static function absoluteUrl(string $path = ''): string
     {
-        $relative = self::baseUrl($path);
-        $host = $_SERVER['HTTP_HOST'] ?? '';
-        if ($host !== '') {
+        $cleanPath = '/' . ltrim($path, '/');
+        $suffix = ($path === '' ? '/' : $cleanPath);
+
+        $config = require __DIR__ . '/../../config/app.php';
+        $appUrl = rtrim((string) ($config['app_url'] ?? ''), '/');
+        if ($appUrl !== '') {
+            return $appUrl . $suffix;
+        }
+
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+        $hostOnly = strtolower((string) preg_replace('/:\d+$/', '', $host));
+        $isLocal = ($hostOnly === '' || $hostOnly === 'localhost' || $hostOnly === '127.0.0.1' || $hostOnly === '[::1]');
+        if (!$isLocal) {
             $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
                 || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
             $scheme = $isHttps ? 'https' : 'http';
-            return $scheme . '://' . $host . $relative;
+            return $scheme . '://' . $host . self::baseUrl($path);
         }
-        $config = require __DIR__ . '/../../config/app.php';
-        $appUrl = $config['app_url'] ?: 'https://lelang.maka.id';
-        return rtrim($appUrl, '/') . '/' . ltrim($path, '/');
+
+        return 'https://lelang.maka.id' . $suffix;
     }
 
     public static function roleLabel(string $role): string

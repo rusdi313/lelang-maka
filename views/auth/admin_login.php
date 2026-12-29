@@ -56,8 +56,7 @@ $officeBgUrl = Helpers::resolveImageUrl($officeBgPath);
               value="<?= Helpers::e($oldIdentifier ?? '') ?>"
               placeholder="admin@maka.id atau ADMIN001"
               required
-              <?= $rateBlocked ? 'disabled' : '' ?>
-              class="w-full pl-3xl pr-lg py-md rounded bg-surface border border-border-subtle font-body text-body-lg text-on-surface placeholder:text-gray-caption focus:border-cold-blue focus:ring-1 focus:ring-cold-blue disabled:opacity-60"
+              class="w-full pl-3xl pr-lg py-md rounded bg-surface border border-border-subtle font-body text-body-lg text-on-surface placeholder:text-gray-caption focus:border-cold-blue focus:ring-1 focus:ring-cold-blue"
             >
           </div>
         </label>
@@ -73,8 +72,7 @@ $officeBgUrl = Helpers::resolveImageUrl($officeBgPath);
               autocomplete="current-password"
               placeholder="••••••••"
               required
-              <?= $rateBlocked ? 'disabled' : '' ?>
-              class="w-full pl-3xl pr-3xl py-md rounded bg-surface border border-border-subtle font-body text-body-lg text-on-surface placeholder:text-gray-caption focus:border-cold-blue focus:ring-1 focus:ring-cold-blue disabled:opacity-60"
+              class="w-full pl-3xl pr-3xl py-md rounded bg-surface border border-border-subtle font-body text-body-lg text-on-surface placeholder:text-gray-caption focus:border-cold-blue focus:ring-1 focus:ring-cold-blue"
             >
             <button id="toggle-admin-pw" type="button" aria-label="Tampilkan password" class="absolute right-md text-gray-caption hover:text-ink">
               <span id="toggle-admin-pw-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
@@ -84,8 +82,7 @@ $officeBgUrl = Helpers::resolveImageUrl($officeBgPath);
 
         <button
           type="submit"
-          <?= $rateBlocked ? 'disabled' : '' ?>
-          class="w-full mt-xs inline-flex items-center justify-center gap-sm px-xl py-lg rounded bg-ink text-on-ink hover:bg-cold-blue hover:text-on-cold-blue transition-colors duration-state-change disabled:opacity-50"
+          class="w-full mt-xs inline-flex items-center justify-center gap-sm px-xl py-lg rounded bg-ink text-on-ink hover:bg-cold-blue hover:text-on-cold-blue transition-colors duration-state-change"
         >
           <span class="font-label text-label-lg">Masuk Admin Panel</span>
         </button>

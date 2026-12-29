@@ -612,6 +612,9 @@ $headerTitles = [
                       </td>
                       <td class="px-md py-md font-label text-label-sm <?= $u['role'] !== 'user' ? 'text-terracotta-hover' : 'text-on-surface-variant' ?>">
                         <?= Helpers::e(Helpers::roleLabel((string) $u['role'])) ?>
+                        <?php if ($u['role'] !== 'user' && empty($u['has_password'])): ?>
+                          <span class="block text-[11px] text-[#DC2626] font-body mt-0.5">Belum ada password (klik Edit)</span>
+                        <?php endif; ?>
                       </td>
                       <td class="px-lg py-md text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-xs">
@@ -1196,7 +1199,7 @@ $headerTitles = [
         </div>
 
         <label id="user-password-wrap" class="hidden flex-col gap-xs">
-          <span class="font-label text-label-md text-on-surface">Password Admin (Kosongkan jika tidak diubah)</span>
+          <span id="user-password-label" class="font-label text-label-md text-on-surface">Password Admin (Kosongkan jika tidak diubah)</span>
           <input name="password" id="user-password" type="password" class="px-md py-sm rounded bg-surface-elevated border border-border-warm font-body text-body-md">
         </label>
 
@@ -1398,14 +1401,27 @@ $headerTitles = [
     const userModal = document.getElementById("user-modal");
     const userRoleSelect = document.getElementById("user-role");
     const userPwWrap = document.getElementById("user-password-wrap");
+    const userPwInput = document.getElementById("user-password");
+    const userPwLabel = document.getElementById("user-password-label");
+    let currentUserHasPassword = false;
 
     function syncUserRolePw() {
-      if (userRoleSelect.value !== "user") {
+      const isAdminRole = userRoleSelect.value !== "user";
+      if (isAdminRole) {
         userPwWrap.classList.remove("hidden");
         userPwWrap.classList.add("flex");
+        const mustFill = !currentUserHasPassword;
+        if (userPwInput) userPwInput.required = mustFill;
+        if (userPwLabel) {
+          userPwLabel.textContent = mustFill
+            ? "Password Admin (Wajib diisi untuk akses login Admin)"
+            : "Password Admin (Kosongkan jika tidak diubah)";
+          userPwLabel.classList.toggle("text-[#DC2626]", mustFill);
+        }
       } else {
         userPwWrap.classList.add("hidden");
         userPwWrap.classList.remove("flex");
+        if (userPwInput) userPwInput.required = false;
       }
     }
 
@@ -1436,6 +1452,7 @@ $headerTitles = [
       document.getElementById("user-phone").value = data ? (data.phone || "") : "";
       document.getElementById("user-role").value = data ? data.role : "user";
       document.getElementById("user-password").value = "";
+      currentUserHasPassword = Boolean(data && Number(data.has_password) === 1);
       syncUserRolePw();
       userModal.classList.remove("hidden");
       userModal.classList.add("flex");

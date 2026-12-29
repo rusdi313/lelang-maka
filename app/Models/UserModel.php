@@ -45,6 +45,10 @@ class UserModel
 
     public static function findAdminByIdentifier(string $identifier): ?array
     {
+        $clean = self::normalizeNip($identifier);
+        if ($clean === '') {
+            return null;
+        }
         $pdo = Database::getConnection();
         $stmt = $pdo->prepare(
             "SELECT * FROM users
@@ -52,10 +56,31 @@ class UserModel
                AND (nip = :id_nip OR email = :id_email OR full_name = :id_name)
              LIMIT 1"
         );
-        $clean = trim($identifier);
         $stmt->execute([':id_nip' => $clean, ':id_email' => $clean, ':id_name' => $clean]);
         $row = $stmt->fetch();
-        return $row ?: null;
+        if ($row) {
+            return $row;
+        }
+
+        // Collation-safe fallback for CSV-imported NIP/email with hidden characters
+        $like = '%' . $clean . '%';
+        $stmt2 = $pdo->prepare(
+            "SELECT * FROM users
+             WHERE role IN ('super_admin', 'admin_aset', 'admin_finance', 'admin')
+               AND (nip LIKE :l1 OR email LIKE :l2 OR full_name LIKE :l3)
+             LIMIT 20"
+        );
+        $stmt2->execute([':l1' => $like, ':l2' => $like, ':l3' => $like]);
+        $cleanLower = mb_strtolower($clean, 'UTF-8');
+        foreach ($stmt2->fetchAll() as $candidate) {
+            $cNip = mb_strtolower(self::normalizeNip((string) ($candidate['nip'] ?? '')), 'UTF-8');
+            $cEmail = mb_strtolower(self::normalizeNip((string) ($candidate['email'] ?? '')), 'UTF-8');
+            $cName = mb_strtolower(trim((string) ($candidate['full_name'] ?? '')), 'UTF-8');
+            if ($cNip === $cleanLower || ($cEmail !== '' && $cEmail === $cleanLower) || $cName === $cleanLower) {
+                return $candidate;
+            }
+        }
+        return null;
     }
 
     public static function findById(int $id): ?array
@@ -73,7 +98,9 @@ class UserModel
         if ($search !== null && trim($search) !== '') {
             $q = '%' . trim($search) . '%';
             $stmt = $pdo->prepare(
-                'SELECT id, nip, full_name, department, email, phone, role, created_at
+                'SELECT id, nip, full_name, department, email, phone, role,
+                        (pin_hash IS NOT NULL AND pin_hash <> \'\') AS has_password,
+                        created_at
                  FROM users
                  WHERE nip LIKE :q1 OR full_name LIKE :q2 OR department LIKE :q3 OR email LIKE :q4
                  ORDER BY role DESC, full_name ASC'
@@ -83,7 +110,9 @@ class UserModel
         }
 
         return $pdo->query(
-            'SELECT id, nip, full_name, department, email, phone, role, created_at
+            'SELECT id, nip, full_name, department, email, phone, role,
+                    (pin_hash IS NOT NULL AND pin_hash <> \'\') AS has_password,
+                    created_at
              FROM users
              ORDER BY role DESC, full_name ASC'
         )->fetchAll();

@@ -270,9 +270,16 @@ class AdminController
             Helpers::redirect('/admin?tab=karyawan');
         }
 
-        if ($id === 0 && $role !== 'user' && $password === '') {
-            Helpers::flash('admin_error', 'Password wajib diisi untuk akun Admin baru.');
-            Helpers::redirect('/admin?tab=karyawan');
+        if ($role !== 'user' && $password === '') {
+            if ($id === 0) {
+                Helpers::flash('admin_error', 'Password wajib diisi untuk akun Admin baru.');
+                Helpers::redirect('/admin?tab=karyawan');
+            }
+            $existingUser = UserModel::findById($id);
+            if (!$existingUser || empty($existingUser['pin_hash'])) {
+                Helpers::flash('admin_error', "Password Admin wajib diisi untuk akun \"{$fullName}\" karena sebelumnya belum memiliki password login Admin.");
+                Helpers::redirect('/admin?tab=karyawan');
+            }
         }
 
         try {
