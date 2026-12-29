@@ -129,48 +129,100 @@ class UserModel
         $stmt->execute([':id' => $id]);
     }
 
-    public static function upsertFromCsv(array $rows): array
+    /**
+     * Mirror-sync users from CSV without modifying existing users:
+     * - NIP in CSV & not in DB -> inserted
+     * - NIP in CSV & already in DB -> kept untouched
+     * - NIP in DB & not in CSV -> deleted (except super_admin & active actor)
+     */
+    public static function syncFromCsv(array $rows, int $actorUserId = 0, ?\PDO $pdo = null): array
     {
-        $pdo = Database::getConnection();
-        $stmt = $pdo->prepare(
+        $csvMap = [];
+        $skipped = 0;
+
+        foreach ($rows as $row) {
+            $nip = trim((string) ($row['nip'] ?? ''));
+            $fullName = trim((string) ($row['full_name'] ?? ''));
+            $department = trim((string) ($row['department'] ?? ''));
+            if ($nip === '' || $fullName === '') {
+                $skipped++;
+                continue;
+            }
+            if ($department === '') {
+                $department = '-';
+            }
+            $rawRole = strtolower(trim((string) ($row['role'] ?? 'user')));
+            $role = in_array($rawRole, ['user', 'super_admin', 'admin_aset', 'admin_finance'], true)
+                ? $rawRole
+                : ($rawRole === 'admin' ? 'super_admin' : 'user');
+
+            $key = mb_strtolower($nip, 'UTF-8');
+            if (!isset($csvMap[$key])) {
+                $csvMap[$key] = [
+                    'nip' => $nip,
+                    'full_name' => $fullName,
+                    'department' => $department,
+                    'email' => !empty($row['email']) ? trim((string) $row['email']) : null,
+                    'phone' => !empty($row['phone']) ? trim((string) $row['phone']) : null,
+                    'role' => $role,
+                ];
+            }
+        }
+
+        if (empty($csvMap)) {
+            return ['added' => 0, 'kept' => 0, 'deleted' => 0, 'skipped' => $skipped];
+        }
+
+        $pdo = $pdo ?? Database::getConnection();
+        $insertStmt = $pdo->prepare(
             'INSERT INTO users (nip, pin_hash, full_name, department, email, phone, role)
-             VALUES (:nip, NULL, :full_name, :department, :email, :phone, :role)
-             ON DUPLICATE KEY UPDATE
-               full_name = VALUES(full_name),
-               department = VALUES(department),
-               email = COALESCE(VALUES(email), email),
-               phone = COALESCE(VALUES(phone), phone)'
+             VALUES (:nip, NULL, :full_name, :department, :email, :phone, :role)'
         );
 
-        $imported = 0;
-        $skipped = 0;
+        $added = 0;
+        $kept = 0;
+        $deleted = 0;
+
         $pdo->beginTransaction();
         try {
-            foreach ($rows as $row) {
-                $nip = trim((string) ($row['nip'] ?? ''));
-                $fullName = trim((string) ($row['full_name'] ?? ''));
-                $department = trim((string) ($row['department'] ?? ''));
-                if ($nip === '' || $fullName === '') {
-                    $skipped++;
+            $existingRows = $pdo->query('SELECT id, nip, role FROM users')->fetchAll();
+            $existingKeys = [];
+            $deleteIds = [];
+
+            foreach ($existingRows as $er) {
+                $key = mb_strtolower(trim((string) $er['nip']), 'UTF-8');
+                $existingKeys[$key] = true;
+                if (!isset($csvMap[$key])) {
+                    $uid = (int) $er['id'];
+                    if ((string) $er['role'] !== 'super_admin' && $uid !== $actorUserId) {
+                        $deleteIds[] = $uid;
+                    }
+                }
+            }
+
+            foreach ($csvMap as $key => $item) {
+                if (isset($existingKeys[$key])) {
+                    $kept++;
                     continue;
                 }
-                if ($department === '') {
-                    $department = '-';
-                }
-                $rawRole = strtolower(trim((string) ($row['role'] ?? 'user')));
-                $role = in_array($rawRole, ['user', 'super_admin', 'admin_aset', 'admin_finance'], true)
-                    ? $rawRole
-                    : ($rawRole === 'admin' ? 'super_admin' : 'user');
-                $stmt->execute([
-                    ':nip' => $nip,
-                    ':full_name' => $fullName,
-                    ':department' => $department,
-                    ':email' => !empty($row['email']) ? trim((string) $row['email']) : null,
-                    ':phone' => !empty($row['phone']) ? trim((string) $row['phone']) : null,
-                    ':role' => $role,
+                $insertStmt->execute([
+                    ':nip' => $item['nip'],
+                    ':full_name' => $item['full_name'],
+                    ':department' => $item['department'],
+                    ':email' => $item['email'],
+                    ':phone' => $item['phone'],
+                    ':role' => $item['role'],
                 ]);
-                $imported++;
+                $added++;
             }
+
+            foreach (array_chunk($deleteIds, 500) as $chunk) {
+                $placeholders = implode(', ', array_fill(0, count($chunk), '?'));
+                $delStmt = $pdo->prepare("DELETE FROM users WHERE id IN ({$placeholders})");
+                $delStmt->execute($chunk);
+                $deleted += $delStmt->rowCount();
+            }
+
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) {
@@ -179,6 +231,20 @@ class UserModel
             throw $e;
         }
 
-        return ['imported' => $imported, 'skipped' => $skipped];
+        return [
+            'added' => $added,
+            'kept' => $kept,
+            'deleted' => $deleted,
+            'skipped' => $skipped,
+        ];
+    }
+
+    public static function upsertFromCsv(array $rows): array
+    {
+        $res = self::syncFromCsv($rows);
+        return [
+            'imported' => $res['added'] + $res['kept'],
+            'skipped' => $res['skipped'],
+        ];
     }
 }

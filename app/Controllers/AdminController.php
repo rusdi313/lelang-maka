@@ -322,7 +322,7 @@ class AdminController
 
     public function importUsersCsv(): void
     {
-        Auth::requireRole(['super_admin', 'admin_aset']);
+        $actor = Auth::requireRole(['super_admin', 'admin_aset']);
         if (!Helpers::verifyCsrf($_POST['_csrf'] ?? null)) {
             Helpers::flash('admin_error', 'Token keamanan tidak valid.');
             Helpers::redirect('/admin?tab=karyawan');
@@ -438,16 +438,16 @@ class AdminController
             $rows[] = $assoc;
         }
 
-        $result = UserModel::upsertFromCsv($rows);
-        if ($result['imported'] === 0) {
+        $result = UserModel::syncFromCsv($rows, (int) $actor['id']);
+        if ($result['added'] === 0 && $result['kept'] === 0) {
             Helpers::flash(
                 'admin_error',
-                "Import CSV gagal: 0 data diproses ({$result['skipped']} baris dilewati). Pastikan file memiliki kolom NIP dan Nama Lengkap (pemisah koma , atau titik koma ;)."
+                "Import CSV gagal: 0 data diproses ({$result['skipped']} baris dilewati). Data lama tidak diubah. Pastikan file memiliki kolom NIP dan Nama Lengkap (pemisah koma , atau titik koma ;)."
             );
         } else {
             Helpers::flash(
                 'admin_success',
-                "Import CSV selesai: {$result['imported']} data karyawan diproses, {$result['skipped']} baris dilewati."
+                "Sinkronisasi CSV selesai: {$result['added']} karyawan baru ditambahkan, {$result['kept']} data lama dipertahankan, {$result['deleted']} data di luar CSV dihapus (Super Admin aman), {$result['skipped']} baris dilewati."
             );
         }
         Helpers::redirect('/admin?tab=karyawan');
