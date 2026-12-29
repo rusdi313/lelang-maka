@@ -10,7 +10,7 @@ class UserModel
     public static function normalizeNip(string $raw): string
     {
         $s = str_replace(["\xC2\xA0", "\xE2\x80\x8B", "\xE2\x80\x8C", "\xE2\x80\x8D", "\xEF\xBB\xBF"], ' ', $raw);
-        $s = trim($s);
+        $s = trim($s, " \t\n\r\0\x0B");
         if (preg_match('/^=\s*"(.*)"$/s', $s, $m)) {
             $s = trim($m[1]);
         }
@@ -32,15 +32,15 @@ class UserModel
             return $row;
         }
 
-        // Fallback if previously imported CSV stored Excel ="..." or non-breaking/trailing spaces
-        $stmt2 = $pdo->prepare(
-            "SELECT * FROM users
-             WHERE TRIM(REPLACE(REPLACE(REPLACE(nip, '=\"', ''), '\"', ''), CHAR(194,160), '')) = :nip
-             LIMIT 1"
-        );
-        $stmt2->execute([':nip' => $clean]);
-        $row2 = $stmt2->fetch();
-        return $row2 ?: null;
+        // Collation-safe fallback (matches hidden \r, \t, NBSP, zero-width, leading quotes, or ="..." wrappers)
+        $stmt2 = $pdo->prepare('SELECT * FROM users WHERE nip LIKE :like_nip LIMIT 20');
+        $stmt2->execute([':like_nip' => '%' . $clean . '%']);
+        foreach ($stmt2->fetchAll() as $candidate) {
+            if (self::normalizeNip((string) $candidate['nip']) === $clean) {
+                return $candidate;
+            }
+        }
+        return null;
     }
 
     public static function findAdminByIdentifier(string $identifier): ?array
