@@ -333,27 +333,103 @@ class AdminController
             Helpers::redirect('/admin?tab=karyawan');
         }
 
-        $handle = fopen($_FILES['csv_file']['tmp_name'], 'rb');
-        if (!$handle) {
-            Helpers::flash('admin_error', 'Gagal membaca file CSV.');
+        $rawContent = @file_get_contents($_FILES['csv_file']['tmp_name']);
+        if ($rawContent === false || trim($rawContent) === '') {
+            Helpers::flash('admin_error', 'File CSV kosong atau tidak dapat dibaca.');
             Helpers::redirect('/admin?tab=karyawan');
         }
 
-        $rows = [];
-        $header = null;
-        while (($cols = fgetcsv($handle)) !== false) {
-            if ($header === null) {
-                // Strip UTF-8 BOM if present
-                if (isset($cols[0])) {
-                    $cols[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $cols[0]);
-                }
-                $normalized = array_map(fn($c) => strtolower(trim((string) $c)), $cols);
-                if (in_array('nip', $normalized, true)) {
-                    $header = $normalized;
+        // Strip UTF-8 BOM and normalize line endings
+        $rawContent = preg_replace('/^\xEF\xBB\xBF/', '', $rawContent) ?? $rawContent;
+        $lines = preg_split("/\r\n|\n|\r/", $rawContent) ?: [];
+
+        // Skip Excel "sep=;" / "sep=," directive line if present
+        while (!empty($lines) && trim($lines[0]) === '') {
+            array_shift($lines);
+        }
+        $delimiter = ',';
+        if (!empty($lines) && preg_match('/^sep\s*=\s*(.)$/i', trim($lines[0]), $sepMatch)) {
+            $delimiter = $sepMatch[1];
+            array_shift($lines);
+        } else {
+            foreach ($lines as $sampleLine) {
+                $sampleLine = trim($sampleLine);
+                if ($sampleLine === '') {
                     continue;
                 }
-                // Assume fixed order: nip, full_name, department, email, phone
-                $header = ['nip', 'full_name', 'department', 'email', 'phone'];
+                $counts = [
+                    ',' => substr_count($sampleLine, ','),
+                    ';' => substr_count($sampleLine, ';'),
+                    "\t" => substr_count($sampleLine, "\t"),
+                ];
+                arsort($counts);
+                $topDelim = array_key_first($counts);
+                if ($topDelim !== null && $counts[$topDelim] > 0) {
+                    $delimiter = $topDelim;
+                }
+                break;
+            }
+        }
+
+        $aliasMap = [
+            'nip' => 'nip',
+            'nik' => 'nip',
+            'id_karyawan' => 'nip',
+            'employee_id' => 'nip',
+            'no_pegawai' => 'nip',
+            'full_name' => 'full_name',
+            'nama_lengkap' => 'full_name',
+            'nama_karyawan' => 'full_name',
+            'nama' => 'full_name',
+            'name' => 'full_name',
+            'department' => 'department',
+            'departemen' => 'department',
+            'divisi' => 'department',
+            'division' => 'department',
+            'dept' => 'department',
+            'bagian' => 'department',
+            'unit' => 'department',
+            'email' => 'email',
+            'e_mail' => 'email',
+            'email_internal' => 'email',
+            'mail' => 'email',
+            'phone' => 'phone',
+            'no_hp' => 'phone',
+            'hp' => 'phone',
+            'whatsapp' => 'phone',
+            'no_wa' => 'phone',
+            'telepon' => 'phone',
+            'no_telp' => 'phone',
+            'role' => 'role',
+            'peran' => 'role',
+        ];
+
+        $rows = [];
+        $header = null;
+        foreach ($lines as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            $cols = str_getcsv($line, $delimiter);
+            if ($header === null) {
+                $mapped = [];
+                $hasHeaderKeyword = false;
+                foreach ($cols as $idx => $col) {
+                    $norm = strtolower(trim((string) $col));
+                    $normKey = preg_replace('/[^a-z0-9]+/', '_', $norm) ?? $norm;
+                    $normKey = trim($normKey, '_');
+                    if (isset($aliasMap[$normKey])) {
+                        $mapped[$idx] = $aliasMap[$normKey];
+                        $hasHeaderKeyword = true;
+                    } else {
+                        $mapped[$idx] = $normKey !== '' ? $normKey : ('col_' . $idx);
+                    }
+                }
+                if ($hasHeaderKeyword && in_array('nip', $mapped, true)) {
+                    $header = $mapped;
+                    continue;
+                }
+                $header = ['nip', 'full_name', 'department', 'email', 'phone', 'role'];
             }
             $assoc = [];
             foreach ($header as $idx => $key) {
@@ -361,13 +437,19 @@ class AdminController
             }
             $rows[] = $assoc;
         }
-        fclose($handle);
 
         $result = UserModel::upsertFromCsv($rows);
-        Helpers::flash(
-            'admin_success',
-            "Import CSV selesai: {$result['imported']} data karyawan diproses, {$result['skipped']} baris dilewati."
-        );
+        if ($result['imported'] === 0) {
+            Helpers::flash(
+                'admin_error',
+                "Import CSV gagal: 0 data diproses ({$result['skipped']} baris dilewati). Pastikan file memiliki kolom NIP dan Nama Lengkap (pemisah koma , atau titik koma ;)."
+            );
+        } else {
+            Helpers::flash(
+                'admin_success',
+                "Import CSV selesai: {$result['imported']} data karyawan diproses, {$result['skipped']} baris dilewati."
+            );
+        }
         Helpers::redirect('/admin?tab=karyawan');
     }
 

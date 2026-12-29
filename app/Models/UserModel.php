@@ -144,27 +144,39 @@ class UserModel
 
         $imported = 0;
         $skipped = 0;
-        foreach ($rows as $row) {
-            $nip = trim((string) ($row['nip'] ?? ''));
-            $fullName = trim((string) ($row['full_name'] ?? ''));
-            $department = trim((string) ($row['department'] ?? ''));
-            if ($nip === '' || $fullName === '' || $department === '') {
-                $skipped++;
-                continue;
+        $pdo->beginTransaction();
+        try {
+            foreach ($rows as $row) {
+                $nip = trim((string) ($row['nip'] ?? ''));
+                $fullName = trim((string) ($row['full_name'] ?? ''));
+                $department = trim((string) ($row['department'] ?? ''));
+                if ($nip === '' || $fullName === '') {
+                    $skipped++;
+                    continue;
+                }
+                if ($department === '') {
+                    $department = '-';
+                }
+                $rawRole = strtolower(trim((string) ($row['role'] ?? 'user')));
+                $role = in_array($rawRole, ['user', 'super_admin', 'admin_aset', 'admin_finance'], true)
+                    ? $rawRole
+                    : ($rawRole === 'admin' ? 'super_admin' : 'user');
+                $stmt->execute([
+                    ':nip' => $nip,
+                    ':full_name' => $fullName,
+                    ':department' => $department,
+                    ':email' => !empty($row['email']) ? trim((string) $row['email']) : null,
+                    ':phone' => !empty($row['phone']) ? trim((string) $row['phone']) : null,
+                    ':role' => $role,
+                ]);
+                $imported++;
             }
-            $rawRole = strtolower(trim((string) ($row['role'] ?? 'user')));
-            $role = in_array($rawRole, ['user', 'super_admin', 'admin_aset', 'admin_finance'], true)
-                ? $rawRole
-                : ($rawRole === 'admin' ? 'super_admin' : 'user');
-            $stmt->execute([
-                ':nip' => $nip,
-                ':full_name' => $fullName,
-                ':department' => $department,
-                ':email' => !empty($row['email']) ? trim((string) $row['email']) : null,
-                ':phone' => !empty($row['phone']) ? trim((string) $row['phone']) : null,
-                ':role' => $role,
-            ]);
-            $imported++;
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
         }
 
         return ['imported' => $imported, 'skipped' => $skipped];

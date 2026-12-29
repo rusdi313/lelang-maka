@@ -567,7 +567,7 @@ $headerTitles = [
               <input type="hidden" name="_csrf" value="<?= Helpers::e(Helpers::csrfToken()) ?>">
               <h2 class="font-title text-title-md text-on-surface">Import CSV Karyawan</h2>
               <p class="font-body text-body-md text-on-surface-variant">
-                Format kolom CSV: <code class="font-label text-on-surface">nip, full_name, department, email, phone</code>. Karyawan login hanya menggunakan NIP tanpa registrasi manual.
+                Format kolom CSV: <code class="font-label text-on-surface">nip, full_name, department, email, phone</code> (mendukung pemisah koma <code class="font-label text-on-surface">,</code> atau titik koma <code class="font-label text-on-surface">;</code> dari Excel). Karyawan login hanya menggunakan NIP tanpa registrasi manual.
               </p>
               <input type="file" name="csv_file" accept=".csv,text/csv" required class="font-body text-body-md text-on-surface file:mr-md file:py-sm file:px-md file:rounded file:border file:border-border-warm file:bg-surface-highlight file:font-label file:text-label-md">
               <button type="submit" class="inline-flex items-center justify-center gap-xs px-lg py-sm rounded bg-[#1E1E1D] text-white hover:bg-[#333331] font-label text-label-md transition-colors">
