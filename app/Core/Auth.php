@@ -3,8 +3,13 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Models\UserModel;
+
 class Auth
 {
+    private static ?int $verifiedUserId = null;
+    private static bool $verifiedThisRequest = false;
+
     public static function startSession(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -23,17 +28,40 @@ class Auth
 
     public static function user(): ?array
     {
+        if (!isset($_SESSION['user']['id'])) {
+            return null;
+        }
+        $uid = (int) $_SESSION['user']['id'];
+        if (!self::$verifiedThisRequest || self::$verifiedUserId !== $uid) {
+            self::$verifiedThisRequest = true;
+            self::$verifiedUserId = $uid;
+            $fresh = UserModel::findById($uid);
+            if (!$fresh) {
+                unset($_SESSION['user']);
+                self::$verifiedUserId = null;
+                return null;
+            }
+            $_SESSION['user'] = [
+                'id' => (int) $fresh['id'],
+                'nip' => (string) $fresh['nip'],
+                'full_name' => (string) $fresh['full_name'],
+                'department' => (string) $fresh['department'],
+                'email' => (string) ($fresh['email'] ?? ''),
+                'phone' => (string) ($fresh['phone'] ?? ''),
+                'role' => self::normalizedRole((string) $fresh['role']),
+            ];
+        }
         return $_SESSION['user'] ?? null;
     }
 
     public static function check(): bool
     {
-        return isset($_SESSION['user']['id']);
+        return self::user() !== null;
     }
 
     public static function normalizedRole(?string $role = null): string
     {
-        $raw = $role ?? (string) ($_SESSION['user']['role'] ?? 'user');
+        $raw = $role ?? (string) (self::user()['role'] ?? 'user');
         return match ($raw) {
             'admin', 'super_admin' => 'super_admin',
             'admin_aset' => 'admin_aset',
@@ -94,10 +122,14 @@ class Auth
             'phone' => (string) ($userRow['phone'] ?? ''),
             'role' => self::normalizedRole((string) $userRow['role']),
         ];
+        self::$verifiedThisRequest = true;
+        self::$verifiedUserId = (int) $userRow['id'];
     }
 
     public static function logout(): void
     {
+        self::$verifiedThisRequest = false;
+        self::$verifiedUserId = null;
         $_SESSION = [];
         if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();

@@ -7,13 +7,40 @@ use App\Core\Database;
 
 class UserModel
 {
+    public static function normalizeNip(string $raw): string
+    {
+        $s = str_replace(["\xC2\xA0", "\xE2\x80\x8B", "\xE2\x80\x8C", "\xE2\x80\x8D", "\xEF\xBB\xBF"], ' ', $raw);
+        $s = trim($s);
+        if (preg_match('/^=\s*"(.*)"$/s', $s, $m)) {
+            $s = trim($m[1]);
+        }
+        $s = trim($s, " \t\n\r\0\x0B\"'");
+        return $s;
+    }
+
     public static function findByNip(string $nip): ?array
     {
+        $clean = self::normalizeNip($nip);
+        if ($clean === '') {
+            return null;
+        }
         $pdo = Database::getConnection();
         $stmt = $pdo->prepare('SELECT * FROM users WHERE nip = :nip LIMIT 1');
-        $stmt->execute([':nip' => trim($nip)]);
+        $stmt->execute([':nip' => $clean]);
         $row = $stmt->fetch();
-        return $row ?: null;
+        if ($row) {
+            return $row;
+        }
+
+        // Fallback if previously imported CSV stored Excel ="..." or non-breaking/trailing spaces
+        $stmt2 = $pdo->prepare(
+            "SELECT * FROM users
+             WHERE TRIM(REPLACE(REPLACE(REPLACE(nip, '=\"', ''), '\"', ''), CHAR(194,160), '')) = :nip
+             LIMIT 1"
+        );
+        $stmt2->execute([':nip' => $clean]);
+        $row2 = $stmt2->fetch();
+        return $row2 ?: null;
     }
 
     public static function findAdminByIdentifier(string $identifier): ?array
@@ -77,7 +104,7 @@ class UserModel
              VALUES (:nip, :pin_hash, :full_name, :department, :email, :phone, :role)'
         );
         $stmt->execute([
-            ':nip' => trim((string) $data['nip']),
+            ':nip' => self::normalizeNip((string) $data['nip']),
             ':pin_hash' => $pinHash,
             ':full_name' => trim((string) $data['full_name']),
             ':department' => trim((string) $data['department']),
@@ -104,7 +131,7 @@ class UserModel
         ];
         $params = [
             ':id' => $id,
-            ':nip' => trim((string) $data['nip']),
+            ':nip' => self::normalizeNip((string) $data['nip']),
             ':full_name' => trim((string) $data['full_name']),
             ':department' => trim((string) $data['department']),
             ':email' => !empty($data['email']) ? trim((string) $data['email']) : null,
@@ -141,7 +168,7 @@ class UserModel
         $skipped = 0;
 
         foreach ($rows as $row) {
-            $nip = trim((string) ($row['nip'] ?? ''));
+            $nip = self::normalizeNip((string) ($row['nip'] ?? ''));
             $fullName = trim((string) ($row['full_name'] ?? ''));
             $department = trim((string) ($row['department'] ?? ''));
             if ($nip === '' || $fullName === '') {
